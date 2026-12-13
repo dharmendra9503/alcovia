@@ -12,6 +12,9 @@ reminder; **MySQL** holds every pending action, so nothing is lost on a restart.
 from an **admin panel**. Payments, WhatsApp/SMS/email and the Android app are **simulated** behind the
 real interfaces, and a **fast-forward clock** lets you see a day of reminders in a minute.
 
+**Live demo:** **https://alcovia.online** — sign in with `admin@alcovia.test` / `Alcovia@123` and follow
+[the steps below](#2--test-the-whole-product-step-by-step). Messages are simulated; nothing reaches a real phone.
+
 **Stack:** TypeScript · Node.js 22 (Express, Sequelize) · MySQL 8 · React + Tailwind
 
 ---
