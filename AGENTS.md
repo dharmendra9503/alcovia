@@ -60,7 +60,8 @@ Two server processes from one codebase: `server/src/api.ts` (HTTP) and
 7. **Save before sending.** A notification row (+ its detail row) is committed before
    the provider is called. A row stuck in `SENDING` is never resent blindly.
 8. **Raw SQL only with replacements:** `sequelize.query(sql, { replacements })` —
-   never put values into SQL with `${…}`.
+   never put values into SQL with `${…}`. Pass every date as `sqlUtc(date)`
+   (`server/src/database/sql.ts`): a raw `Date` replacement is written in local time.
 9. **Schema changes = a new migration file** in `server/src/database/migrations/`.
    Never edit an applied migration, never use `sequelize.sync()`.
 10. **Fixed value lists live in `shared/src/statuses.ts` / `stages.ts`** and are stored as
