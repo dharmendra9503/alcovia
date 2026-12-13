@@ -61,14 +61,18 @@ No code: edit `reminder_policy` for that stage (`interval_hours`, `max_reminders
 
 1. Insert an `enrollment_sources` row (`code = STRIPE`, `source_type = PAYMENT`) — add it
    to the seeder too.
-2. Add a webhook handler in `modules/enrollment/` that verifies the signature and calls the
-   same enrollment service as Razorpay. Duplicates are already blocked by the UNIQUE key.
+2. Add `stripe.ts` next to `modules/enrollment/razorpay.ts`: verify the signature, parse the
+   event into `{ referenceId, details }`.
+3. Add a route `POST /api/webhooks/stripe` that calls `enroll({ sourceCode: 'STRIPE', … })`
+   — the same function Razorpay and trials use. Duplicates are already blocked by the
+   UNIQUE key; student creation, CRO assignment and first jobs come for free.
 
 ## Add a stage
 
 1. `shared/src/stages.ts`: add to `STAGES`, `STAGE_LABELS`, `ALLOWED_MOVES` (and
    `WAITING_STAGES` if reminders apply). No migration (`current_stage` is VARCHAR).
-2. Define its entry/exit jobs in `moveStudentToStage()`'s stage hooks; add its
+2. Add its entry jobs in `server/src/modules/students/stage-entry-jobs.ts`
+   (`buildStageEntryJobs`) — leaving a stage cancels its waiting jobs automatically. Add its
    `reminder_policy` entry if it waits on someone.
 
 ## Stop all automation now

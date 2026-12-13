@@ -45,18 +45,18 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 |---|---|---|
 | `system` | Health check | 1 ✅ |
 | `settings` | Read / validate / write `system_settings` | 1 ✅ |
-| `enrollment` | Razorpay webhook, grant trial, payment reconciliation | 2 |
-| `students` | `moveStudentToStage()`, stage history, CRO assignment | 2 |
-| `parent-form` | Secure links, form page data, submit | 2 / 4 |
+| `enrollment` | Razorpay webhook (signature check), grant trial, `enroll()`; payment reconciliation in Phase 3 | 2 ✅ |
+| `students` | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail | 2 ✅ |
+| `parent-form` | Secure links (Phase 2 ✅), form page data and submit (Phase 4) | 2 / 4 |
 | `scheduler` | Create jobs, claim with SKIP LOCKED, job handlers, `getReminderPolicy()` | 3 |
 | `notifications` | Send, retry, fallback, status webhooks, providers, `getChannelOrder()` | 3 |
 | `templates` | Fill `{{placeholders}}`, template selection | 3 |
 | `escalations` | CRO tasks | 3 |
 | `onboarding-questions` | Rule engine, next question, answers | 5 |
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
-| `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 |
+| `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
 | `engagement` | Study logs, sessions, daily checks | 7 |
-| `dev-tools` | Fast-forward clock, simulators (test mode only) | 2+ |
+| `dev-tools` | Razorpay payment simulator (Phase 2 ✅), fast-forward clock and student-app simulator later; test mode only | 2+ |
 
 ## 4. Policy functions — one rule, one place
 
@@ -80,8 +80,11 @@ validation: `server/src/modules/settings/settings.schemas.ts`.
 
 ## 6. How a student moves (target flow)
 
-1. Enrollment event saved (UNIQUE source + reference) → student created in
-   `PARENT_FORM_PENDING` → jobs: send form link, notify CRO, reminder 1.
+1. Enrollment event saved (UNIQUE source + reference) → parent found by phone or created →
+   student created in `PARENT_FORM_PENDING` with a CRO (fewest onboarding students) →
+   form link row → jobs: `SEND_PARENT_FORM_LINK` (now) and `SEND_NOTIFICATION` /
+   `CRO_NEW_STUDENT` (CRO's allowed hours). All one transaction (`enrollment.service.ts`).
+   Reminder 1 is scheduled by the sender after the first message reaches the parent (A83).
 2. Reminder job → one send job per recipient, each `run_at = nextAllowedTime(now, getQuietHoursFor(recipient))`.
 3. Send job → notification row + detail row saved → provider called → status webhooks.
 4. Form submitted → `APP_INSTALL_PENDING` (cancel form reminders, send app link).

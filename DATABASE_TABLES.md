@@ -145,14 +145,14 @@ To keep this file short, these three are explained once here. They mean the same
 
 ## 9. `scheduled_jobs`
 **What it is for:** The system's to-do list of future work: "send the form link now", "send reminder #2 at 2 PM", "escalate to the CRO". The worker checks this table every few seconds and runs jobs that are due. Because jobs are saved in the database, nothing is lost if the server restarts.
-**Example row:** `PARENT_FORM_REMINDER` for Rahul, run at 08:30 UTC, status `PENDING`.
+**Example row:** `STAGE_REMINDER` (reminder 2) for Rahul, run at 08:30 UTC, status `PENDING`.
 
 | Column | Type | Meaning |
 |---|---|---|
 | `student_id` | FK → `students`, empty for system jobs | Which student the job is for. Empty for jobs about everyone (e.g. "check Razorpay for missed payments"). |
-| `job_type` | varchar | What to do, e.g. `SEND_PARENT_FORM_LINK`, `PARENT_FORM_REMINDER`, `ESCALATE_TO_CRO`. |
+| `job_type` | varchar | What to do, e.g. `SEND_PARENT_FORM_LINK`, `STAGE_REMINDER`, `ESCALATE_TO_CRO` (full list: `JOB_TYPES` in `shared/src/statuses.ts`). |
 | `expected_student_stage` | varchar | Safety check: the stage the student should still be in. If they've moved on (e.g. the form is already submitted), the job is skipped. |
-| `dedupe_key` | varchar, UNIQUE | A unique name like `PARENT_FORM_REMINDER:15:2` ("reminder 2 for student 15"). Stops the same job being created twice. |
+| `dedupe_key` | varchar, UNIQUE | A unique name like `SEND_PARENT_FORM_LINK:student:15` ("the form link for student 15"). Stops the same job being created twice. |
 | `run_at` | datetime | When the job should run. Quiet hours are already applied, so it's never at night. |
 | `status` | enum `PENDING` / `RUNNING` / `DONE` / `CANCELLED` / `FAILED` | PENDING = waiting. RUNNING = a worker is doing it. DONE = finished. CANCELLED = no longer needed. FAILED = gave up after all attempts (shows in **Needs attention**). |
 | `attempt_count` | int | How many times a worker has tried this job. |
