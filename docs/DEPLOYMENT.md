@@ -15,10 +15,13 @@ clock) stay on (`DEMO_DEPLOYMENT=true`). Messages are mocked — nothing reaches
 
 1. Railway project → **+ New** → **Database** → **MySQL**. Rename it `MySQL` (the variables below refer to that name).
 2. **+ New** → **GitHub Repo** → this repo. Rename the service `App`.
-   - **Settings → Config-as-code → Railway config file:** `deploy/railway.app.json`
+   - Nothing else to set for the build: Railway runs `npm run build` (the web app) and `npm start`
+     (migrations + seed, then the API that also serves the web app).
    - **Settings → Networking → Generate Domain** (port: the one Railway suggests — the app listens on `PORT`).
+   - Optional: **Settings → Config-as-code** → `deploy/railway.app.json` adds a health check.
 3. **+ New** → **GitHub Repo** → this repo again. Rename it `Worker`.
-   - **Settings → Config-as-code → Railway config file:** `deploy/railway.worker.json`
+   - **Settings → Deploy → Custom Start Command:** `npm run start:worker`
+     (or **Config-as-code** → `deploy/railway.worker.json`, which sets the same).
    - No domain (it has no web page).
 
 ## 2 · Variables
@@ -60,7 +63,7 @@ Then share them with both services (Shared Variables → **Share** → App, Work
 
 ## 3 · Deploy and check
 
-Deploy App first (its pre-deploy step creates the tables and the demo data), then Worker.
+Deploy App first (its start creates the tables and the demo data — safe to repeat), then Worker.
 
 - `https://<your-app-domain>/api/health` → `"status":"ok","database":"connected"`
 - `https://<your-app-domain>` → sign in with `admin@alcovia.test` / `Alcovia@123`
@@ -68,7 +71,7 @@ Deploy App first (its pre-deploy step creates the tables and the demo data), the
 
 ## Notes
 
-- **Redeploys** run migrations again (only new ones apply) and the seed (it skips what exists) — data stays.
+- **Every App start** runs migrations (only new ones apply) and the seed (it skips what exists) — data stays.
 - **Start clean** on Railway: in the MySQL service's data tab, drop the tables, then redeploy App.
 - The demo staff password is public (README). For anything beyond a demo: change it, set
   `TEST_MODE=false`, remove `DEMO_DEPLOYMENT`, and connect real providers.

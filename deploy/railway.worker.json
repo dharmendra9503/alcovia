@@ -1,10 +1,10 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
   "build": {
-    "buildCommand": "npm ci --include=dev"
+    "buildCommand": "npm run build"
   },
   "deploy": {
-    "startCommand": "npm run start:worker -w server",
+    "startCommand": "npm run start:worker",
     "restartPolicyType": "ALWAYS"
   }
 }

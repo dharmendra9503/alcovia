@@ -8,7 +8,9 @@ import type { ApiError } from '@alcovia/shared/api-types.ts';
  * an error on 4xx/5xx with our server's { error: { code, message } } body, a
  * timeout, and cookies for the staff login.
  */
-const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api';
+// Local development: the API runs on its own port. A production build is served by the API
+// itself (SERVE_WEB_APP), so the same address + /api is right — no build variable needed.
+const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? (import.meta.env.DEV ? 'http://localhost:4000/api' : '/api');
 const TIMEOUT_MS = 15_000;
 
 /** Called on any 401 (session expired or logged out elsewhere). Set by AuthProvider. */
