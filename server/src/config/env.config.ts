@@ -33,6 +33,10 @@ const _config = {
   TEST_MODE: bool(process.env.TEST_MODE, false),
 
   WEB_BASE_URL: process.env.WEB_BASE_URL || 'http://localhost:5173',
+  // Where the Android APK is downloaded from (S3 / CDN in production). Demo: a page in the web app.
+  APK_DOWNLOAD_URL: process.env.APK_DOWNLOAD_URL || 'http://localhost:5173/app-download/demo-apk',
+  // Test mode: the one-time code the student-app simulator accepts (real: an SMS OTP).
+  DEMO_STUDENT_OTP: process.env.DEMO_STUDENT_OTP || '123456',
   API_BASE_URL: process.env.API_BASE_URL || 'http://localhost:4000',
   CORS_ALLOWED_ORIGINS: (process.env.CORS_ALLOWED_ORIGINS || 'http://localhost:5173')
     .split(',')

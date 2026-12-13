@@ -34,6 +34,10 @@ Sign in at http://localhost:5173, then:
 - **Clock bar** (top, test mode): `+1 h`, `+4 h`, `Next 8 AM`, `Next job →` fast-forward the
   app's time; the worker then runs whatever became due — reminders every 4 h, held at night,
   an escalation after the 3rd. Keep `npm run dev:worker` running.
+- **Parent form**: open the form link from a student page (or the outbox) — submitting it moves
+  the student on and sends the app link.
+- **Demo tools → Student app**: log in with the student's number (demo code `123456`); the
+  first login moves the student to in-app onboarding.
 - **Demo tools → Provider failures**: make WhatsApp / SMS / email fail to watch retries,
   fallback and escalation in the **Message outbox**.
 

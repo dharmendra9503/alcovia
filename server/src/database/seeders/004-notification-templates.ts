@@ -64,6 +64,18 @@ const templates: TemplateDefinition[] = [
     emailSubject: 'Reminder: install the Alcovia app for {{student_name}}',
   },
   {
+    key: TEMPLATE_KEYS.APP_LINK_STUDENT,
+    channels: PHONE_ONLY,
+    text: 'Hi {{student_name}}, welcome to Alcovia! Download the app and log in with this number: {{app_link}}',
+    emailSubject: 'Your Alcovia app',
+  },
+  {
+    key: TEMPLATE_KEYS.APP_INSTALL_REMINDER_STUDENT,
+    channels: PHONE_ONLY,
+    text: "Hi {{student_name}}, you haven't logged in to the Alcovia app yet. Download it here: {{app_link}}",
+    emailSubject: 'Log in to the Alcovia app',
+  },
+  {
     key: TEMPLATE_KEYS.ONBOARDING_NUDGE,
     channels: PHONE_ONLY,
     text: 'Hi {{student_name}}, finish your Alcovia onboarding questions in the app. It only takes 2 minutes!',

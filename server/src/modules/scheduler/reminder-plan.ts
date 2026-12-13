@@ -38,7 +38,11 @@ export function reminderTemplateFor(stage: Stage, recipientType: RecipientType):
   if (stage === STAGES.PARENT_FORM_PENDING) {
     return recipientType === RECIPIENT_TYPES.PARENT ? TEMPLATE_KEYS.PARENT_FORM_REMINDER : null;
   }
-  if (stage === STAGES.APP_INSTALL_PENDING) return TEMPLATE_KEYS.APP_INSTALL_REMINDER;
+  if (stage === STAGES.APP_INSTALL_PENDING) {
+    return recipientType === RECIPIENT_TYPES.STUDENT
+      ? TEMPLATE_KEYS.APP_INSTALL_REMINDER_STUDENT
+      : TEMPLATE_KEYS.APP_INSTALL_REMINDER;
+  }
   if (stage === STAGES.IN_APP_ONBOARDING) {
     return recipientType === RECIPIENT_TYPES.STUDENT ? TEMPLATE_KEYS.ONBOARDING_NUDGE : null;
   }

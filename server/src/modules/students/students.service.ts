@@ -140,6 +140,7 @@ export async function getStudentList(filter: { stage?: Stage }): Promise<Student
     isAutomationPaused: Boolean(row.is_automation_paused),
     parentName: row.parent_name,
     parentPhone: row.parent_phone,
+    studentPhone: row.student_phone,
     assignedCroName: row.cro_name,
     enrolledVia: row.enrolled_via,
     createdAt: iso(row.created_at),
@@ -190,6 +191,11 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
     currentStageEnteredAt: iso(loaded.current_stage_entered_at),
     isAutomationPaused: loaded.is_automation_paused,
     createdAt: iso(loaded.created_at),
+    app: {
+      downloadedAt: loaded.app_downloaded_at ? iso(loaded.app_downloaded_at) : null,
+      firstLoginAt: loaded.first_login_at ? iso(loaded.first_login_at) : null,
+      lastActiveAt: loaded.last_active_at ? iso(loaded.last_active_at) : null,
+    },
     parent: {
       id: loaded.parent.id,
       name: loaded.parent.name,

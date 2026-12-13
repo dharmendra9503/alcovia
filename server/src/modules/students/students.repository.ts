@@ -121,6 +121,7 @@ export interface StudentListRow {
   created_at: Date;
   parent_name: string;
   parent_phone: string | null;
+  student_phone: string | null;
   cro_name: string | null;
   enrolled_via: string | null;
 }
@@ -128,7 +129,7 @@ export interface StudentListRow {
 export function listStudents(filter: { stage?: Stage; limit: number }) {
   return sequelize.query<StudentListRow>(
     `SELECT student.id, student.name, student.current_stage, student.current_stage_entered_at,
-            student.is_automation_paused, student.created_at,
+            student.is_automation_paused, student.created_at, student.phone AS student_phone,
             parent.name AS parent_name, parent.phone AS parent_phone,
             cro.name AS cro_name,
             (SELECT source.display_name

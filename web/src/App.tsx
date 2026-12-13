@@ -12,7 +12,10 @@ import StudentDetailPage from './pages/admin/students/StudentDetailPage.tsx';
 import StudentsPage from './pages/admin/students/StudentsPage.tsx';
 import SystemStatusPage from './pages/admin/SystemStatusPage.tsx';
 import LoginPage from './pages/auth/LoginPage.tsx';
+import AppDownloadPage from './pages/app/AppDownloadPage.tsx';
+import DemoApkPage from './pages/app/DemoApkPage.tsx';
 import ParentFormPage from './pages/onboard/ParentFormPage.tsx';
+import StudentAppSimulatorPage from './pages/admin/simulators/StudentAppSimulatorPage.tsx';
 
 /**
  * Page routes:
@@ -25,6 +28,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/onboard/:token" element={<ParentFormPage />} />
+      <Route path="/app/:studentId/:token" element={<AppDownloadPage />} />
+      <Route path="/app-download/demo-apk" element={<DemoApkPage />} />
       <Route
         path="/admin/*"
         element={
@@ -37,6 +42,7 @@ export default function App() {
                 <Route path="trials/new" element={<GrantTrialPage />} />
                 <Route path="simulators/payment" element={<PaymentSimulatorPage />} />
                 <Route path="simulators/providers" element={<ProviderFailuresPage />} />
+                <Route path="simulators/student-app" element={<StudentAppSimulatorPage />} />
                 <Route path="outbox" element={<OutboxPage />} />
                 <Route path="system" element={<SystemStatusPage />} />
                 <Route path="*" element={<EmptyState title="Page not found" />} />

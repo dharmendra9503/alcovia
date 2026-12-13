@@ -99,6 +99,8 @@ export interface StudentListItem {
   isAutomationPaused: boolean;
   parentName: string;
   parentPhone: string | null;
+  /** From the parent form; the student logs in to the app with it. */
+  studentPhone: string | null;
   assignedCroName: string | null;
   enrolledVia: string | null;
   createdAt: string;
@@ -117,6 +119,8 @@ export interface StudentDetail {
   currentStageEnteredAt: string;
   isAutomationPaused: boolean;
   createdAt: string;
+  /** Stage 3–4 progress: tapped the app link, first login (= app installed), last seen in the app. */
+  app: { downloadedAt: string | null; firstLoginAt: string | null; lastActiveAt: string | null };
   parent: { id: number; name: string; phone: string | null; email: string | null };
   assignedCro: { id: number; name: string; email: string } | null;
   parentFormLink: { url: string; expiresAt: string; usedAt: string | null; isActive: boolean } | null;
@@ -249,4 +253,31 @@ export interface ParentFormAnswers {
 export interface ParentFormSubmitResponse {
   state: 'SUBMITTED' | 'ALREADY_SUBMITTED';
   studentName: string;
+}
+
+// ── App download and student app (modules/student-app) ──────────────────────
+
+/** GET /api/app-download/:studentId/:token — the landing page behind the app link. */
+export interface AppDownloadView {
+  valid: boolean;
+  studentName: string | null;
+}
+
+/** POST /api/app-download/:studentId/:token — records the tap and returns where the APK is. */
+export interface AppDownloadResponse {
+  apkUrl: string;
+}
+
+/** POST /api/student-app/login — what the Alcovia app sends. */
+export interface StudentAppLoginRequest {
+  phone: string;
+  /** One-time code sent by SMS (test mode: the demo code). */
+  otp: string;
+}
+
+export interface StudentAppLoginResponse {
+  /** Bearer token the app sends on later calls (onboarding questions — Phase 5). */
+  token: string;
+  isFirstLogin: boolean;
+  student: { id: number; name: string; currentStage: string };
 }
