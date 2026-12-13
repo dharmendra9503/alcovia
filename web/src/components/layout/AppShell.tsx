@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { useAttentionCount } from '../../api/useAttentionCount.ts';
 import { useTestMode } from '../../api/useTestMode.ts';
 import { cn } from '../../lib/cn.ts';
 import { BrandLogo } from '../BrandLogo.tsx';
 import { ClockBar } from '../ClockBar.tsx';
 import { NAV_ITEMS, type NavItem } from './navigation.ts';
 
-const SECTIONS: NavItem['section'][] = ['Onboarding', 'Demo tools', 'System'];
+const SECTIONS: NavItem['section'][] = ['Overview', 'Onboarding', 'Demo tools', 'System'];
 
 /** Admin panel frame: forest green sidebar with the logo, cream page on the right. */
 export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
   const testMode = useTestMode();
+  const attentionCount = useAttentionCount();
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-80 shrink-0 flex-col bg-forest-900 text-ink-50">
@@ -44,6 +46,11 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
                           <>
                             <span className={cn('size-1.5 rounded-full', isActive ? 'bg-gold-400' : 'bg-ink-50/25')} />
                             {item.label}
+                            {item.showsAttentionCount && attentionCount > 0 && (
+                              <span className="ml-auto rounded-full bg-maroon-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                                {attentionCount}
+                              </span>
+                            )}
                           </>
                         )}
                       </NavLink>

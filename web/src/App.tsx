@@ -5,6 +5,8 @@ import { AppShell } from './components/layout/AppShell.tsx';
 import { StaffMenu } from './components/layout/StaffMenu.tsx';
 import { EmptyState } from './components/ui/index.ts';
 import OutboxPage from './pages/admin/OutboxPage.tsx';
+import AttentionPage from './pages/admin/overview/AttentionPage.tsx';
+import PipelinePage from './pages/admin/overview/PipelinePage.tsx';
 import QuestionSetPage from './pages/admin/questions/QuestionSetPage.tsx';
 import QuestionSetsPage from './pages/admin/questions/QuestionSetsPage.tsx';
 import PaymentSimulatorPage from './pages/admin/simulators/PaymentSimulatorPage.tsx';
@@ -38,7 +40,9 @@ export default function App() {
           <RequireStaff>
             <AppShell footer={<StaffMenu />}>
               <Routes>
-                <Route index element={<Navigate to="students" replace />} />
+                <Route index element={<Navigate to="pipeline" replace />} />
+                <Route path="pipeline" element={<PipelinePage />} />
+                <Route path="attention" element={<AttentionPage />} />
                 <Route path="students" element={<StudentsPage />} />
                 <Route path="students/:studentId" element={<StudentDetailPage />} />
                 <Route path="trials/new" element={<GrantTrialPage />} />
