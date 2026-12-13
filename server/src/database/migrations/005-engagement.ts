@@ -6,7 +6,7 @@ import type { QueryInterface } from 'sequelize';
  * study_subjects, study_logs, study_log_entries, student_sessions.
  *
  * `study_logs.log_date` is a DATE in IST — the one value that is not UTC,
- * because a study day is the student's local calendar day (A47).
+ * because a study day is the student's local calendar day.
  */
 
 const TABLE_OPTIONS = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';

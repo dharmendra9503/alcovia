@@ -7,7 +7,7 @@ import { config } from '#config/env.config.ts';
  *
  * IMPORTANT: timezone is UTC ('+00:00'), not IST. Every datetime is stored in
  * UTC and converted to IST only to check quiet hours or to show it on screen
- * (assumption A5). Do not change this to '+05:30'.
+ * (see AGENTS.md, rule 3). Do not change this to '+05:30'.
  */
 export const getDatabaseConfig = (): Options => ({
   host: config.get('DB_HOST'),

@@ -4,7 +4,7 @@ import { SETTING_KEYS, type SettingKey, type SettingValues } from '@alcovia/shar
 import { CHANNEL_LIST, RECIPIENT_TYPE_LIST } from '@alcovia/shared/statuses.ts';
 
 /**
- * One validation schema per setting key (A33). MySQL can't check the shape of
+ * One validation schema per setting key. MySQL can't check the shape of
  * a JSON value, so every write goes through validateSettingValue() first.
  * Adding a setting = add its key in shared/src/settings.ts + a schema here.
  */
