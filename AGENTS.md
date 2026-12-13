@@ -39,6 +39,7 @@ Two server processes from one codebase: `server/src/api.ts` (HTTP) and
 | `npm run dev:worker` | Job worker |
 | `npm run dev:web` | Web app on http://localhost:5173 |
 | `npm test` | Server unit tests (`node --test`) |
+| `npm run test:e2e` | The whole student journey on a fresh `alcovia_e2e` database (real API + worker, fast-forwarded clock) |
 | `npm run typecheck` | TypeScript check for shared, server and web — must pass |
 
 ## Golden rules (do not break these)

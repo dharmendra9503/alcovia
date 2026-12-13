@@ -23,7 +23,8 @@
     "db:reset": "npm run db:reset -w server",
     "test": "npm run test -w server",
     "typecheck": "npm run typecheck -w shared && npm run typecheck -w server && npm run typecheck -w web",
-    "format": "prettier --write \"**/*.{ts,tsx,json,md}\""
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "test:e2e": "npm run test:e2e -w server"
   },
   "devDependencies": {
     "prettier": "^3.8.1"

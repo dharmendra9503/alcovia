@@ -27,7 +27,8 @@
     "db:seed": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/seed.ts",
     "db:reset": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/migrate.ts reset && npm run db:seed",
     "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "DB_NAME=alcovia_e2e TEST_MODE=true NOTIFICATION_PROVIDER_MODE=mock node --experimental-strip-types --disable-warning=ExperimentalWarning --test --test-concurrency=1 \"e2e/**/*.e2e.ts\""
   },
   "dependencies": {
     "@alcovia/shared": "1.0.0",
