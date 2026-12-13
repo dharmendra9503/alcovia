@@ -4,6 +4,7 @@ import { STAGES, WAITING_STAGES, type Stage } from '@alcovia/shared/stages.ts';
 import { STAFF_ROLES } from '@alcovia/shared/statuses.ts';
 
 import sequelize from '#database/index.ts';
+import { likeContains } from '#database/sql.ts';
 import {
   EnrollmentEvent,
   EnrollmentSource,
@@ -122,16 +123,64 @@ export interface StudentListRow {
   parent_name: string;
   parent_phone: string | null;
   student_phone: string | null;
+  assigned_cro_id: number | null;
   cro_name: string | null;
+  has_open_escalation: number;
   enrolled_via: string | null;
 }
 
-export function listStudents(filter: { stage?: Stage; limit: number }) {
+export interface StudentListFilter {
+  q?: string;
+  stage?: Stage;
+  /** a CRO's id, or 'none' = unassigned */
+  croId?: number | 'none';
+  sourceCode?: string;
+  flag?: 'escalated' | 'paused';
+  limit: number;
+}
+
+/**
+ * Students for the admin list, newest first, narrowed by any mix of filters.
+ * The WHERE is built only from fixed condition strings; every value goes in
+ * as a replacement (golden rule 8).
+ */
+export function listStudents(filter: StudentListFilter) {
+  const conditions: string[] = [];
+  const replacements: Record<string, unknown> = { limit: filter.limit, escalationOpen: 'OPEN' };
+
+  if (filter.stage) {
+    conditions.push('student.current_stage = :stage');
+    replacements.stage = filter.stage;
+  }
+  if (filter.q) {
+    conditions.push(`(student.name LIKE :q OR parent.name LIKE :q OR student.phone LIKE :q OR parent.phone LIKE :q
+                      OR parent.email LIKE :q)`);
+    replacements.q = likeContains(filter.q);
+  }
+  if (filter.croId === 'none') conditions.push('student.assigned_cro_id IS NULL');
+  else if (filter.croId) {
+    conditions.push('student.assigned_cro_id = :croId');
+    replacements.croId = filter.croId;
+  }
+  if (filter.sourceCode) {
+    conditions.push(`EXISTS (SELECT 1 FROM enrollment_events AS event
+                               JOIN enrollment_sources AS source ON source.id = event.enrollment_source_id
+                              WHERE event.student_id = student.id AND source.code = :sourceCode)`);
+    replacements.sourceCode = filter.sourceCode;
+  }
+  if (filter.flag === 'paused') conditions.push('student.is_automation_paused = 1');
+  if (filter.flag === 'escalated') {
+    conditions.push(`EXISTS (SELECT 1 FROM cro_escalations AS open_escalation
+                              WHERE open_escalation.student_id = student.id AND open_escalation.status = :escalationOpen)`);
+  }
+
   return sequelize.query<StudentListRow>(
     `SELECT student.id, student.name, student.current_stage, student.current_stage_entered_at,
             student.is_automation_paused, student.created_at, student.phone AS student_phone,
             parent.name AS parent_name, parent.phone AS parent_phone,
-            cro.name AS cro_name,
+            student.assigned_cro_id, cro.name AS cro_name,
+            EXISTS (SELECT 1 FROM cro_escalations AS escalation
+                     WHERE escalation.student_id = student.id AND escalation.status = :escalationOpen) AS has_open_escalation,
             (SELECT source.display_name
                FROM enrollment_events AS event
                JOIN enrollment_sources AS source ON source.id = event.enrollment_source_id
@@ -141,10 +190,10 @@ export function listStudents(filter: { stage?: Stage; limit: number }) {
        FROM students AS student
        JOIN parents AS parent ON parent.id = student.parent_id
        LEFT JOIN staff_users AS cro ON cro.id = student.assigned_cro_id
-      WHERE (:stage IS NULL OR student.current_stage = :stage)
+      ${conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''}
       ORDER BY student.id DESC
       LIMIT :limit`,
-    { replacements: { stage: filter.stage ?? null, limit: filter.limit }, type: QueryTypes.SELECT }
+    { replacements, type: QueryTypes.SELECT }
   );
 }
 

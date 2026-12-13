@@ -29,6 +29,9 @@ Sign in at http://localhost:5173, then:
 - **Demo tools → Razorpay payment**: sends a signed `payment.captured` webhook through the real
   handler. Deliver it 2–3 times: one student, the rest "already received".
 - **Grant trial**: the same onboarding, started by staff.
+- **Students / Message outbox filters**: search, stage, CRO ("Assigned to me" for a CRO),
+  source, "Needs a human"; channel, "Problems only", who it went to, message type, today / 7 days.
+  Filters live in the URL, so a filtered view can be bookmarked or shared.
 - **Students → a student**: CRO assigned, form link, every message sent (each retry and
   fallback), stage history, open escalations and the jobs the worker will run.
 - **Clock bar** (top, test mode): `+1 h`, `+4 h`, `Next 8 AM`, `Next job →` fast-forward the
