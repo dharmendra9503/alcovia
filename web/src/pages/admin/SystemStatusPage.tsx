@@ -4,8 +4,9 @@ import type { HealthResponse } from '@alcovia/shared/api-types.ts';
 import { STAGE_LABELS, STAGE_LIST } from '@alcovia/shared/stages.ts';
 
 import { api } from '../../api/client.ts';
+import { Alert, Badge, Card, DescriptionList, PageHeader, Spinner } from '../../components/ui/index.ts';
 
-/** Phase 1 check page: shows that web → API → MySQL works and which time the app uses. */
+/** Shows that web → API → MySQL works and which time the app is using. */
 export default function SystemStatusPage() {
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -18,30 +19,51 @@ export default function SystemStatusPage() {
   }, []);
 
   return (
-    <section className="card">
-      <h1>System status</h1>
-      {error && <p className="error">API not reachable: {error}</p>}
-      {!health && !error && <p>Checking…</p>}
-      {health && (
-        <dl className="facts">
-          <dt>API</dt>
-          <dd>{health.status}</dd>
-          <dt>Database</dt>
-          <dd>{health.database}</dd>
-          <dt>App time (IST)</dt>
-          <dd>{health.appTimeIst}</dd>
-          <dt>Test mode</dt>
-          <dd>{health.testMode ? 'on (fast-forward available)' : 'off'}</dd>
-        </dl>
-      )}
-      <h2>Stages</h2>
-      <ol className="stages">
-        {STAGE_LIST.map(stage => (
-          <li key={stage}>
-            {STAGE_LABELS[stage]} <code>{stage}</code>
-          </li>
-        ))}
-      </ol>
-    </section>
+    <>
+      <PageHeader
+        title="System status"
+        description="Is everything connected, and what time does the app think it is?"
+      />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Health">
+          {error && (
+            <Alert tone="danger" title="API not reachable">
+              {error}
+            </Alert>
+          )}
+          {!health && !error && (
+            <p className="flex items-center gap-2 text-sm text-slate-500">
+              <Spinner className="size-4" /> Checking…
+            </p>
+          )}
+          {health && (
+            <DescriptionList
+              items={[
+                { label: 'API', value: <Badge tone="success">{health.status}</Badge> },
+                { label: 'Database', value: <Badge tone="success">{health.database}</Badge> },
+                { label: 'App time (IST)', value: health.appTimeIst },
+                {
+                  label: 'Test mode',
+                  value: health.testMode ? <Badge tone="warning">on · demo tools enabled</Badge> : <Badge>off</Badge>,
+                },
+              ]}
+            />
+          )}
+        </Card>
+        <Card title="Stages" description="The path every student follows.">
+          <ol className="space-y-2">
+            {STAGE_LIST.map((stage, index) => (
+              <li key={stage} className="flex items-center gap-3 text-sm">
+                <span className="grid size-6 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+                  {index + 1}
+                </span>
+                <span className="font-medium text-slate-900">{STAGE_LABELS[stage]}</span>
+                <code>{stage}</code>
+              </li>
+            ))}
+          </ol>
+        </Card>
+      </div>
+    </>
   );
 }

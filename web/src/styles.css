@@ -1,59 +1,29 @@
-:root {
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  color: #1f2937;
-  background: #f5f6f8;
-  line-height: 1.5;
+/*
+ * Tailwind CSS v4. Design tokens (colours, font) live in @theme below; every
+ * screen is built from our own components in src/components/ui — pages should
+ * not invent new colours or one-off styles.
+ */
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand: Alcovia indigo */
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #e0e7ff;
+  --color-brand-200: #c7d2fe;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-brand-900: #312e81;
 }
 
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-}
-
-.app-header {
-  background: #1f3b57;
-  color: #fff;
-  padding: 12px 24px;
-}
-
-.app-main {
-  max-width: 1100px;
-  margin: 24px auto;
-  padding: 0 16px;
-}
-
-.card {
-  background: #fff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 20px 24px;
-}
-
-.facts {
-  display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 6px 12px;
-}
-
-.facts dt {
-  color: #6b7280;
-}
-
-.facts dd {
-  margin: 0;
-  font-weight: 500;
-}
-
-.error {
-  color: #b91c1c;
-}
-
-code {
-  background: #f3f4f6;
-  padding: 1px 6px;
-  border-radius: 4px;
-  font-size: 0.85em;
+@layer base {
+  html {
+    @apply bg-slate-50 text-slate-800 antialiased;
+  }
+  code {
+    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-slate-700;
+  }
 }
