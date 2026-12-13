@@ -4,6 +4,7 @@ import { NavLink } from 'react-router-dom';
 import { useTestMode } from '../../api/useTestMode.ts';
 import { cn } from '../../lib/cn.ts';
 import { BrandLogo } from '../BrandLogo.tsx';
+import { ClockBar } from '../ClockBar.tsx';
 import { NAV_ITEMS, type NavItem } from './navigation.ts';
 
 const SECTIONS: NavItem['section'][] = ['Onboarding', 'Demo tools', 'System'];
@@ -55,9 +56,12 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
         </nav>
         {footer && <div className="border-t border-white/10 p-4">{footer}</div>}
       </aside>
-      <main className="min-w-0 flex-1 px-10 py-10">
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
+      <div className="min-w-0 flex-1">
+        {testMode && <ClockBar />}
+        <main className="px-10 py-10">
+          <div className="mx-auto max-w-6xl">{children}</div>
+        </main>
+      </div>
     </div>
   );
 }

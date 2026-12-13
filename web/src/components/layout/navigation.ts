@@ -11,6 +11,8 @@ export interface NavItem {
 export const NAV_ITEMS: NavItem[] = [
   { to: '/admin/students', label: 'Students', section: 'Onboarding' },
   { to: '/admin/trials/new', label: 'Grant trial', section: 'Onboarding' },
+  { to: '/admin/outbox', label: 'Message outbox', section: 'Onboarding' },
   { to: '/admin/simulators/payment', label: 'Razorpay payment', section: 'Demo tools', testModeOnly: true },
+  { to: '/admin/simulators/providers', label: 'Provider failures', section: 'Demo tools', testModeOnly: true },
   { to: '/admin/system', label: 'System status', section: 'System' },
 ];

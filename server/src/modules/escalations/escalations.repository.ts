@@ -3,7 +3,7 @@ import type { Transaction } from 'sequelize';
 import type { Stage } from '@alcovia/shared/stages.ts';
 import { ESCALATION_STATUSES, type EscalationReason } from '@alcovia/shared/statuses.ts';
 
-import { CroEscalation, Student } from '#models/index.ts';
+import { CroEscalation, StaffUser, Student } from '#models/index.ts';
 
 export function lockStudentForEscalation(studentId: number, transaction: Transaction) {
   return Student.findByPk(studentId, { lock: transaction.LOCK.UPDATE, transaction });
@@ -36,4 +36,12 @@ export function insertEscalation(
     },
     { transaction }
   );
+}
+
+export function listEscalationsForStudent(studentId: number) {
+  return CroEscalation.findAll({
+    where: { student_id: studentId },
+    include: [{ model: StaffUser, as: 'assignedCro', attributes: ['id', 'name'] }],
+    order: [['id', 'DESC']],
+  });
 }

@@ -225,3 +225,47 @@ export async function setDeliveryStatus(
     { where: { id }, transaction }
   );
 }
+
+// ── Admin views ──────────────────────────────────────────────────────────────
+
+export interface NotificationListRow {
+  id: number;
+  student_id: number;
+  student_name: string;
+  recipient_type: string;
+  recipient_address: string;
+  channel: string;
+  provider_name: string;
+  template_key: string;
+  delivery_status: string;
+  attempt_number: number;
+  fallback_for_notification_id: number | null;
+  failure_reason: string | null;
+  preview: string | null;
+  sent_at: Date | null;
+  created_at: Date;
+}
+
+/** Newest first; one student or everyone (the outbox). */
+export function listNotifications(filter: { studentId?: number; limit: number }) {
+  return sequelize.query<NotificationListRow>(
+    `SELECT n.id, n.student_id, student.name AS student_name, n.recipient_type, n.recipient_address,
+            n.channel, n.provider_name, template.template_key, n.delivery_status, n.attempt_number,
+            n.fallback_for_notification_id, n.failure_reason, n.sent_at, n.created_at,
+            COALESCE(whatsapp.rendered_text, sms.message_text, email.subject) AS preview
+       FROM notifications AS n
+       JOIN students AS student ON student.id = n.student_id
+       JOIN notification_templates AS template ON template.id = n.notification_template_id
+       LEFT JOIN notification_whatsapp_details AS whatsapp ON whatsapp.notification_id = n.id
+       LEFT JOIN notification_sms_details AS sms ON sms.notification_id = n.id
+       LEFT JOIN notification_email_details AS email ON email.notification_id = n.id
+      WHERE (:studentId IS NULL OR n.student_id = :studentId)
+      ORDER BY n.id DESC
+      LIMIT :limit`,
+    { replacements: { studentId: filter.studentId ?? null, limit: filter.limit }, type: QueryTypes.SELECT }
+  );
+}
+
+export function findNotificationById(id: number) {
+  return Notification.findByPk(id);
+}

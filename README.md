@@ -29,7 +29,13 @@ Sign in at http://localhost:5173, then:
 - **Demo tools → Razorpay payment**: sends a signed `payment.captured` webhook through the real
   handler. Deliver it 2–3 times: one student, the rest "already received".
 - **Grant trial**: the same onboarding, started by staff.
-- **Students → a student**: CRO assigned, form link, stage history and the jobs the worker will run.
+- **Students → a student**: CRO assigned, form link, every message sent (each retry and
+  fallback), stage history, open escalations and the jobs the worker will run.
+- **Clock bar** (top, test mode): `+1 h`, `+4 h`, `Next 8 AM`, `Next job →` fast-forward the
+  app's time; the worker then runs whatever became due — reminders every 4 h, held at night,
+  an escalation after the 3rd. Keep `npm run dev:worker` running.
+- **Demo tools → Provider failures**: make WhatsApp / SMS / email fail to watch retries,
+  fallback and escalation in the **Message outbox**.
 
 ## Assumptions
 

@@ -9,6 +9,8 @@ import { badRequest, conflict, notFound } from '#core/errors.ts';
 import { getQuietHoursFor, nextAllowedTime } from '#core/quiet-hours.ts';
 import sequelize from '#database/index.ts';
 import type { StudentModel } from '#models/Student.ts';
+import { getStudentEscalations } from '#modules/escalations/escalations.service.ts';
+import { getNotifications } from '#modules/notifications/notifications.service.ts';
 import { createFormLink, describeLatestFormLink } from '#modules/parent-form/parent-form.service.ts';
 import { getReminderPolicy } from '#modules/scheduler/reminder-policy.ts';
 import { cancelPendingJobsForStage, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
@@ -167,6 +169,7 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       expected_student_stage: string | null;
       dedupe_key: string;
       job_payload: Record<string, unknown> | null;
+      last_error: string | null;
     }>;
   };
 
@@ -188,6 +191,8 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       ? { id: loaded.assignedCro.id, name: loaded.assignedCro.name, email: loaded.assignedCro.email }
       : null,
     parentFormLink: await describeLatestFormLink(loaded.id),
+    notifications: await getNotifications({ studentId: loaded.id, limit: 200 }),
+    escalations: await getStudentEscalations(loaded.id),
     stageHistory: loaded.stageHistory.map(entry => ({
       id: entry.id,
       fromStage: entry.from_stage,
@@ -204,6 +209,7 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       expectedStudentStage: job.expected_student_stage,
       dedupeKey: job.dedupe_key,
       payload: job.job_payload,
+      lastNote: job.last_error,
     })),
     enrollmentEvents: loaded.enrollmentEvents.map(event => ({
       id: event.id,
