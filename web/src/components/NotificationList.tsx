@@ -5,6 +5,7 @@ import type { NotificationItem } from '@alcovia/shared/api-types.ts';
 
 import { api } from '../api/client.ts';
 import { formatIst } from '../lib/format.ts';
+import { MESSAGE_TYPE_LABELS } from '../lib/labels.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 import { Badge, EmptyState } from './ui/index.ts';
 
@@ -64,7 +65,7 @@ export function NotificationList({
             </div>
             <p className="mt-1.5 text-[12px] leading-relaxed text-ink-600">{item.preview}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-400">
-              <span className="font-mono">{item.templateKey}</span>
+              <span>{MESSAGE_TYPE_LABELS[item.templateKey] ?? item.templateKey}</span>
               <span>{item.providerName}</span>
               {item.attemptNumber > 1 && <span className="text-gold-700">try {item.attemptNumber}</span>}
               {item.fallbackForNotificationId && (

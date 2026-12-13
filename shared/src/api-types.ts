@@ -101,7 +101,10 @@ export interface StudentListItem {
   parentPhone: string | null;
   /** From the parent form; the student logs in to the app with it. */
   studentPhone: string | null;
+  assignedCroId: number | null;
   assignedCroName: string | null;
+  /** An OPEN CRO escalation exists — someone needs to act. */
+  hasOpenEscalation: boolean;
   enrolledVia: string | null;
   createdAt: string;
 }
@@ -349,4 +352,38 @@ export interface SaveQuestionSetRequest {
 export interface StudentOnboardingAnswers {
   questionSetVersion: number | null;
   answers: Array<{ key: string; text: string; answer: string | number | string[] }>;
+}
+
+// ── List filters (Students, Message outbox) ──────────────────────────────────
+
+/** GET /api/admin/students query. Every field is optional; together they narrow the list. */
+export interface StudentListFilters {
+  /** Student or parent name, or any phone number. */
+  q?: string;
+  stage?: string;
+  /** A CRO's id, or "none" for unassigned. */
+  croId?: string;
+  /** enrollment_sources.code, e.g. RAZORPAY or ADMIN_TRIAL. */
+  source?: string;
+  /** escalated = has an open escalation; paused = automation paused. */
+  flag?: 'escalated' | 'paused';
+}
+
+/** GET /api/admin/notifications query. */
+export interface OutboxFilters {
+  /** Student name, or the phone / email it went to. */
+  q?: string;
+  croId?: string;
+  channel?: string;
+  /** A delivery status, or "problems" = FAILED, BOUNCED or UNCONFIRMED. */
+  status?: string;
+  recipientType?: string;
+  templateKey?: string;
+  /** today (IST) | 7d | all */
+  period?: 'today' | '7d' | 'all';
+}
+
+/** GET /api/admin/staff — for "assigned CRO" dropdowns. */
+export interface StaffListResponse {
+  staff: Array<{ id: number; name: string; role: string }>;
 }

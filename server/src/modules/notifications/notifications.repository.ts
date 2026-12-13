@@ -13,6 +13,7 @@ import {
 } from '@alcovia/shared/statuses.ts';
 
 import sequelize from '#database/index.ts';
+import { likeContains, sqlUtc } from '#database/sql.ts';
 import {
   Notification,
   NotificationEmailDetail,
@@ -246,8 +247,45 @@ export interface NotificationListRow {
   created_at: Date;
 }
 
-/** Newest first; one student or everyone (the outbox). */
-export function listNotifications(filter: { studentId?: number; limit: number }) {
+export interface NotificationListFilter {
+  studentId?: number;
+  q?: string;
+  croId?: number;
+  channel?: string;
+  /** an exact delivery status, or the group 'problems' (FAILED, BOUNCED, UNCONFIRMED) */
+  status?: string;
+  recipientType?: string;
+  templateKey?: string;
+  /** only messages created at or after this moment (UTC) */
+  since?: Date;
+  limit: number;
+}
+
+/**
+ * Newest first; one student (student page) or everyone (the outbox), narrowed
+ * by filters. Fixed condition strings only; values are replacements (rule 8).
+ */
+export function listNotifications(filter: NotificationListFilter) {
+  const conditions: string[] = [];
+  const replacements: Record<string, unknown> = { limit: filter.limit };
+  const add = (condition: string, values: Record<string, unknown>) => {
+    conditions.push(condition);
+    Object.assign(replacements, values);
+  };
+
+  if (filter.studentId) add('n.student_id = :studentId', { studentId: filter.studentId });
+  if (filter.q) add('(student.name LIKE :q OR n.recipient_address LIKE :q)', { q: likeContains(filter.q) });
+  if (filter.croId) add('student.assigned_cro_id = :croId', { croId: filter.croId });
+  if (filter.channel) add('n.channel = :channel', { channel: filter.channel });
+  if (filter.status === 'problems') {
+    add('n.delivery_status IN (:problemStatuses)', {
+      problemStatuses: [DELIVERY_STATUSES.FAILED, DELIVERY_STATUSES.BOUNCED, DELIVERY_STATUSES.UNCONFIRMED],
+    });
+  } else if (filter.status) add('n.delivery_status = :status', { status: filter.status });
+  if (filter.recipientType) add('n.recipient_type = :recipientType', { recipientType: filter.recipientType });
+  if (filter.templateKey) add('template.template_key = :templateKey', { templateKey: filter.templateKey });
+  if (filter.since) add('n.created_at >= :since', { since: sqlUtc(filter.since) });
+
   return sequelize.query<NotificationListRow>(
     `SELECT n.id, n.student_id, student.name AS student_name, n.recipient_type, n.recipient_address,
             n.channel, n.provider_name, template.template_key, n.delivery_status, n.attempt_number,
@@ -259,10 +297,10 @@ export function listNotifications(filter: { studentId?: number; limit: number })
        LEFT JOIN notification_whatsapp_details AS whatsapp ON whatsapp.notification_id = n.id
        LEFT JOIN notification_sms_details AS sms ON sms.notification_id = n.id
        LEFT JOIN notification_email_details AS email ON email.notification_id = n.id
-      WHERE (:studentId IS NULL OR n.student_id = :studentId)
+      ${conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : ''}
       ORDER BY n.id DESC
       LIMIT :limit`,
-    { replacements: { studentId: filter.studentId ?? null, limit: filter.limit }, type: QueryTypes.SELECT }
+    { replacements, type: QueryTypes.SELECT }
   );
 }
 

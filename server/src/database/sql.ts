@@ -9,3 +9,8 @@
 export function sqlUtc(date: Date): string {
   return date.toISOString().slice(0, 23).replace('T', ' ');
 }
+
+/** A LIKE pattern that matches `text` anywhere, with % and _ in the text treated literally. */
+export function likeContains(text: string): string {
+  return `%${text.replace(/[\\%_]/g, char => `\\${char}`)}%`;
+}

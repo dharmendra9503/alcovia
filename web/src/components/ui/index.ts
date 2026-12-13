@@ -8,6 +8,7 @@ export { Button } from './Button.tsx';
 export { Card } from './Card.tsx';
 export { DescriptionList } from './DescriptionList.tsx';
 export { EmptyState } from './EmptyState.tsx';
+export { FilterBar, FilterSearch, FilterSelect, FilterToggle } from './FilterBar.tsx';
 export { Highlight, PageHeader } from './PageHeader.tsx';
 export { SelectField } from './SelectField.tsx';
 export { Spinner } from './Spinner.tsx';

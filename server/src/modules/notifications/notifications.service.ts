@@ -1,12 +1,14 @@
 import type { NotificationItem } from '@alcovia/shared/api-types.ts';
 
-import { listNotifications } from './notifications.repository.ts';
+import { listNotifications, type NotificationListFilter } from './notifications.repository.ts';
 
 const iso = (value: Date | string | null) => (value === null ? null : new Date(value).toISOString());
 
 /** Message history: one student's (student page) or everyone's (outbox). */
-export async function getNotifications(filter: { studentId?: number; limit?: number }): Promise<NotificationItem[]> {
-  const rows = await listNotifications({ studentId: filter.studentId, limit: filter.limit ?? 100 });
+export async function getNotifications(
+  filter: Omit<NotificationListFilter, 'limit'> & { limit?: number }
+): Promise<NotificationItem[]> {
+  const rows = await listNotifications({ ...filter, limit: filter.limit ?? 100 });
   return rows.map(row => ({
     id: row.id,
     studentId: row.student_id,

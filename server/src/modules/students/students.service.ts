@@ -8,6 +8,7 @@ import { clock } from '#core/clock.ts';
 import { badRequest, conflict, notFound } from '#core/errors.ts';
 import { getQuietHoursFor, nextAllowedTime } from '#core/quiet-hours.ts';
 import sequelize from '#database/index.ts';
+import { StaffUser } from '#models/index.ts';
 import type { StudentModel } from '#models/Student.ts';
 import { getStudentEscalations, resolveEscalationsForLeftStage } from '#modules/escalations/escalations.service.ts';
 import { ESCALATION_REASON_FOR_STAGE } from '#modules/scheduler/reminder-plan.ts';
@@ -30,6 +31,7 @@ import {
   insertStudent,
   listStudents,
   lockStudent,
+  type StudentListFilter,
   updateStudentStage,
 } from './students.repository.ts';
 
@@ -131,8 +133,8 @@ export async function startOnboarding(
 
 const iso = (value: Date | string) => new Date(value).toISOString();
 
-export async function getStudentList(filter: { stage?: Stage }): Promise<StudentListItem[]> {
-  const rows = await listStudents({ stage: filter.stage, limit: 200 });
+export async function getStudentList(filter: Omit<StudentListFilter, 'limit'>): Promise<StudentListItem[]> {
+  const rows = await listStudents({ ...filter, limit: 300 });
   return rows.map(row => ({
     id: row.id,
     name: row.name,
@@ -142,7 +144,9 @@ export async function getStudentList(filter: { stage?: Stage }): Promise<Student
     parentName: row.parent_name,
     parentPhone: row.parent_phone,
     studentPhone: row.student_phone,
+    assignedCroId: row.assigned_cro_id,
     assignedCroName: row.cro_name,
+    hasOpenEscalation: Boolean(row.has_open_escalation),
     enrolledVia: row.enrolled_via,
     createdAt: iso(row.created_at),
   }));
@@ -239,4 +243,9 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       createdAt: iso(event.created_at),
     })),
   };
+}
+
+export async function listActiveStaff() {
+  const staff = await StaffUser.findAll({ where: { is_active: true }, order: [['name', 'ASC']] });
+  return staff.map(person => ({ id: person.id, name: person.name, role: person.role }));
 }
