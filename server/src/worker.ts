@@ -7,6 +7,7 @@ import { clock } from '#core/clock.ts';
 import { logger } from '#core/logger.ts';
 import { refreshClock } from '#core/refresh-clock.ts';
 import sequelize from '#database/index.ts';
+import { ensureRecoverStuckSendsScheduled } from '#modules/notifications/handlers/recover-stuck-sends.handler.ts';
 import { runDueJobs } from '#modules/scheduler/job-runner.ts';
 
 /**
@@ -23,6 +24,9 @@ import { runDueJobs } from '#modules/scheduler/job-runner.ts';
 export const WORKER_ID = `${hostname()}:${process.pid}`;
 
 await sequelize.authenticate();
+await refreshClock();
+// Recurring system jobs reschedule themselves; this makes sure one exists after a deploy.
+await ensureRecoverStuckSendsScheduled(clock.now());
 logger.info('worker.started', { workerId: WORKER_ID, pollIntervalMs: config.get('WORKER_POLL_INTERVAL_MS') });
 
 let stopping = false;

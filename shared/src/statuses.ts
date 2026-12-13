@@ -140,6 +140,16 @@ export const ESCALATION_REASONS = {
 } as const;
 export type EscalationReason = (typeof ESCALATION_REASONS)[keyof typeof ESCALATION_REASONS];
 
+/** Plain words for CRO alerts and the admin panel. */
+export const ESCALATION_REASON_LABELS: Record<EscalationReason, string> = {
+  PARENT_FORM_NOT_SUBMITTED: 'parent has not filled the onboarding form',
+  APP_NOT_INSTALLED: 'app not installed or never logged in',
+  ONBOARDING_INCOMPLETE: 'in-app onboarding questions not finished',
+  ALL_CHANNELS_FAILED: 'messages could not be delivered on any channel',
+  REPEATED_INACTIVITY: 'no study logs or app activity for several days',
+  SESSION_MISSED: 'missed a class or mentor session',
+};
+
 export const AUDIT_ACTION_TYPES = {
   GRANT_TRIAL: 'GRANT_TRIAL',
   PAUSE_AUTOMATION: 'PAUSE_AUTOMATION',

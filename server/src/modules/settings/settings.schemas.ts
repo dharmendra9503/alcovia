@@ -44,6 +44,11 @@ export const SETTING_SCHEMAS: Record<SettingKey, z.ZodType> = {
   [SETTING_KEYS.PARENT_FORM_LINK_EXPIRY_DAYS]: z.number().int().min(1).max(60),
   [SETTING_KEYS.IS_AUTOMATION_ENABLED]: z.boolean(),
   [SETTING_KEYS.TEST_CLOCK_OFFSET_SECONDS]: z.number().int().min(0),
+  [SETTING_KEYS.MOCK_CHANNEL_FAILURES]: z.object({
+    WHATSAPP: z.enum(['none', 'temporary', 'permanent']),
+    SMS: z.enum(['none', 'temporary', 'permanent']),
+    EMAIL: z.enum(['none', 'temporary', 'permanent']),
+  }),
 };
 
 export function isSettingKey(key: string): key is SettingKey {

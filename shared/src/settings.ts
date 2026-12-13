@@ -17,6 +17,7 @@ export const SETTING_KEYS = {
   PARENT_FORM_LINK_EXPIRY_DAYS: 'parent_form_link_expiry_days', // read by parent form links
   IS_AUTOMATION_ENABLED: 'is_automation_enabled', // read by the worker before every job
   TEST_CLOCK_OFFSET_SECONDS: 'test_clock_offset_seconds', // read by clock.now() (test mode only)
+  MOCK_CHANNEL_FAILURES: 'mock_channel_failures', // read by the mock providers (test mode only)
 } as const;
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
 
@@ -41,6 +42,13 @@ export interface QuietHoursWindow {
 /** `default` plus optional per-message-type overrides (keyed by template key). */
 export type ChannelOrderSetting = { default: Channel[] } & Record<string, Channel[]>;
 
+/**
+ * Test mode: make a mock provider fail on purpose, to show retries and fallback.
+ * temporary = retried on the same channel; permanent = straight to the next channel.
+ */
+export type MockFailureMode = 'none' | 'temporary' | 'permanent';
+export type MockChannelFailuresSetting = Record<Channel, MockFailureMode>;
+
 export interface SettingValues {
   reminder_policy: ReminderPolicySetting;
   quiet_hours: QuietHoursWindow;
@@ -49,6 +57,7 @@ export interface SettingValues {
   parent_form_link_expiry_days: number;
   is_automation_enabled: boolean;
   test_clock_offset_seconds: number;
+  mock_channel_failures: MockChannelFailuresSetting;
 }
 
 /** Defaults seeded on first setup (A73, A57, A25, A22, A14). */
@@ -64,4 +73,5 @@ export const DEFAULT_SETTINGS: SettingValues = {
   parent_form_link_expiry_days: 7,
   is_automation_enabled: true,
   test_clock_offset_seconds: 0,
+  mock_channel_failures: { WHATSAPP: 'none', SMS: 'none', EMAIL: 'none' },
 };
