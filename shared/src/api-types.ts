@@ -43,3 +43,112 @@ export interface StaffSummary {
 export interface SessionResponse {
   staff: StaffSummary;
 }
+
+// ── Enrollment (modules/enrollment) ──────────────────────────────────────────
+
+/**
+ * What happened to an enrollment request:
+ * - CREATED: new student, onboarding started
+ * - DUPLICATE_EVENT: this payment / trial request was already received (nothing done again)
+ * - ALREADY_ENROLLED: same parent + same student name is already onboarding (event linked, nothing new)
+ * - FAILED: the request could not be used (e.g. invalid phone); saved for staff to see
+ */
+export type EnrollmentOutcome = 'CREATED' | 'DUPLICATE_EVENT' | 'ALREADY_ENROLLED' | 'FAILED';
+
+export interface EnrollmentResult {
+  outcome: EnrollmentOutcome;
+  enrollmentEventId: number | null;
+  studentId: number | null;
+  message: string;
+}
+
+/** POST /api/admin/trials */
+export interface GrantTrialRequest {
+  /** Created when the admin opens the form (A12), so a double-click starts onboarding once. */
+  trialRequestId: string;
+  parentName: string;
+  parentPhone: string;
+  parentEmail?: string | null;
+  studentName: string;
+}
+
+/** POST /api/dev/razorpay/payments (test mode only) */
+export interface SimulatePaymentRequest {
+  parentName: string;
+  parentPhone: string;
+  parentEmail?: string | null;
+  studentName: string;
+  /** Reuse an id to show duplicate protection. Generated when empty. */
+  paymentId?: string | null;
+  /** How many times the same webhook is delivered (1–3), to show idempotency. */
+  deliveries?: number;
+}
+
+export interface SimulatePaymentResponse {
+  paymentId: string;
+  deliveries: Array<{ httpStatus: number; result: EnrollmentResult }>;
+}
+
+// ── Students (modules/students) ──────────────────────────────────────────────
+
+export interface StudentListItem {
+  id: number;
+  name: string;
+  currentStage: string;
+  currentStageEnteredAt: string;
+  isAutomationPaused: boolean;
+  parentName: string;
+  parentPhone: string | null;
+  assignedCroName: string | null;
+  enrolledVia: string | null;
+  createdAt: string;
+}
+
+/** GET /api/admin/students */
+export interface StudentListResponse {
+  students: StudentListItem[];
+}
+
+export interface StudentDetail {
+  id: number;
+  name: string;
+  phone: string | null;
+  currentStage: string;
+  currentStageEnteredAt: string;
+  isAutomationPaused: boolean;
+  createdAt: string;
+  parent: { id: number; name: string; phone: string | null; email: string | null };
+  assignedCro: { id: number; name: string; email: string } | null;
+  parentFormLink: { url: string; expiresAt: string; usedAt: string | null; isActive: boolean } | null;
+  stageHistory: Array<{
+    id: number;
+    fromStage: string | null;
+    toStage: string;
+    reason: string;
+    changedBy: string | null;
+    createdAt: string;
+  }>;
+  scheduledJobs: Array<{
+    id: number;
+    jobType: string;
+    status: string;
+    runAt: string;
+    expectedStudentStage: string | null;
+    dedupeKey: string;
+    payload: Record<string, unknown> | null;
+  }>;
+  enrollmentEvents: Array<{
+    id: number;
+    source: string;
+    sourceReferenceId: string;
+    processingStatus: string;
+    processingError: string | null;
+    grantedBy: string | null;
+    createdAt: string;
+  }>;
+}
+
+/** GET /api/admin/students/:id */
+export interface StudentDetailResponse {
+  student: StudentDetail;
+}

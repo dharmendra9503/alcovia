@@ -59,6 +59,8 @@ const _config = {
   // Auth
   ACCESS_TOKEN_SECRET: process.env.ACCESS_TOKEN_SECRET,
   ACCESS_TOKEN_EXPIRES_IN: process.env.ACCESS_TOKEN_EXPIRES_IN || '12h',
+  // Signs parent form / app links (core/token.ts). Changing it invalidates every link.
+  LINK_TOKEN_SECRET: process.env.LINK_TOKEN_SECRET,
 
   // Providers
   NOTIFICATION_PROVIDER_MODE: (process.env.NOTIFICATION_PROVIDER_MODE || 'mock') as 'mock' | 'live',
@@ -86,6 +88,7 @@ if (_config.NODE_ENV === 'production') {
   if (_config.TEST_MODE) problems.push('TEST_MODE must be false');
   if ((_config.ACCESS_TOKEN_SECRET || '').length < 32)
     problems.push('ACCESS_TOKEN_SECRET must be at least 32 characters');
+  if ((_config.LINK_TOKEN_SECRET || '').length < 32) problems.push('LINK_TOKEN_SECRET must be at least 32 characters');
   if (problems.length > 0) {
     console.error(`❌ Refusing to start in production: ${problems.join('; ')}`);
     process.exit(1);
