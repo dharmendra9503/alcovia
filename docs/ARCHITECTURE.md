@@ -52,6 +52,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `notifications` | Send handler (save before send), retry and fallback jobs, delivery status, mock providers, stuck-send recovery, `getChannelOrder()` | 3 ✅ |
 | `templates` | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots | 3 ✅ |
 | `escalations` | `openEscalation()`: one OPEN per student and reason, CRO alert job | 3 ✅ |
+| `student-app` | App link (signed, no table), download page tap → `app_downloaded_at`, student login (first login → stage 4), student bearer token | 4 ✅ |
 | `onboarding-questions` | Rule engine, next question, answers | 5 |
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
 | `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
@@ -155,3 +156,20 @@ key `after:<its job id>`; worker start-up adds one only if none is waiting.
 
 Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) → one
 `PARENT_FORM_NOT_SUBMITTED` escalation and CRO alert.
+
+## 10. Stages 2 → 3 → 4 (parent form, app link, first login)
+
+1. **Form submit** (`POST /api/onboard/:token`, public): link row locked; answers saved
+   (UNIQUE student_id); link closed; student phone and name set;
+   `moveStudentToStage(PARENT_FORM_PENDING → APP_INSTALL_PENDING)` — one transaction. Leaving a
+   stage also closes that stage's open escalation (`resolveEscalationsForLeftStage`).
+2. **App link** (`SEND_APP_LINK` → `fanOutFirstMessage`): parent phone + parent email +
+   student phone, one group; parent is the main recipient for reminders. The link opens our
+   download page `/app/:studentId/:token` (signed with the student id, no table). Opening it
+   records nothing — WhatsApp / email scanners open links for previews — the **tap** on
+   Download records `app_downloaded_at`, then the browser goes to `APK_DOWNLOAD_URL`.
+3. **First login** (`POST /api/student-app/login`, what the app calls): phone + one-time code
+   (test mode: `DEMO_STUDENT_OTP`). First login → `first_login_at` and
+   `moveStudentToStage(APP_INSTALL_PENDING → IN_APP_ONBOARDING)` in one transaction; the
+   install itself is invisible (APK outside the Play Store), so the first login is the proof.
+   Returns a student bearer token (audience `student-app`, refused by admin routes).

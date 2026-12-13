@@ -149,3 +149,6 @@ is an item that was removed.
 |---|---|---|
 | A99 | When a student leaves a stage (e.g. the parent finally submits the form after the CRO was alerted), that stage's open escalation is closed automatically with a note; the CRO does not have to close it by hand. | Proposed |
 | A100 | The parent can correct the student's name in the form; the corrected name replaces the one from the payment. | Proposed |
+| A101 | The app link goes to the parent (WhatsApp/SMS and email) and to the student's mobile from the form. The parent is the main recipient: "app not installed" reminders count from the parent's message. | Proposed |
+| A102 | Opening the app link only shows a download page; the tap on "Download" is what counts as downloaded, because messaging apps open links on their own to build previews. | Proposed |
+| A103 | The student logs in to the app with their mobile number and a one-time SMS code. If two students share a number (a parent gave their own for two children), the newest student is used. | Proposed |

@@ -183,6 +183,37 @@ export default function StudentDetailPage() {
             </Card>
           )}
 
+          <Card title="App">
+            <DescriptionList
+              items={[
+                {
+                  label: 'Link tapped',
+                  value: student.app.downloadedAt ? (
+                    formatIst(student.app.downloadedAt)
+                  ) : (
+                    <span className="text-ink-400">not yet</span>
+                  ),
+                },
+                {
+                  label: 'First login',
+                  value: student.app.firstLoginAt ? (
+                    formatIst(student.app.firstLoginAt)
+                  ) : (
+                    <span className="text-ink-400">not yet</span>
+                  ),
+                },
+                {
+                  label: 'Last active',
+                  value: student.app.lastActiveAt ? (
+                    formatIst(student.app.lastActiveAt)
+                  ) : (
+                    <span className="text-ink-400">—</span>
+                  ),
+                },
+              ]}
+            />
+          </Card>
+
           <Card title="People">
             <DescriptionList
               items={[

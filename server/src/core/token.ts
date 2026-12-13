@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes } from 'crypto';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'crypto';
 
 import { config } from '#config/env.config.ts';
 
@@ -14,10 +14,17 @@ import { config } from '#config/env.config.ts';
  * Anyone with the database but not the secret still cannot build a link;
  * rotating the secret invalidates every link at once.
  */
-export type LinkTokenPurpose = 'parent-form-link';
+export type LinkTokenPurpose = 'parent-form-link' | 'app-download-link';
 
 export function deriveLinkToken(purpose: LinkTokenPurpose, rowId: number): string {
   return createHmac('sha256', config.get('LINK_TOKEN_SECRET')).update(`${purpose}:${rowId}`).digest('base64url');
+}
+
+/** Checks a derived token in constant time (no timing hint about how much matched). */
+export function isValidLinkToken(purpose: LinkTokenPurpose, rowId: number, token: string): boolean {
+  const expected = Buffer.from(deriveLinkToken(purpose, rowId));
+  const received = Buffer.from(token);
+  return expected.length === received.length && timingSafeEqual(expected, received);
 }
 
 /** Random token, for values that are shown once and never rebuilt. */

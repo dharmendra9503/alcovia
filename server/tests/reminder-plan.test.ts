@@ -10,7 +10,8 @@ describe('reminder plan (scheduler/reminder-plan.ts)', () => {
     assert.equal(reminderTemplateFor(STAGES.PARENT_FORM_PENDING, 'PARENT'), 'PARENT_FORM_REMINDER');
     assert.equal(reminderTemplateFor(STAGES.PARENT_FORM_PENDING, 'CRO'), 'CRO_STAGE_REMINDER');
     assert.equal(reminderTemplateFor(STAGES.PARENT_FORM_PENDING, 'STUDENT'), null);
-    assert.equal(reminderTemplateFor(STAGES.APP_INSTALL_PENDING, 'STUDENT'), 'APP_INSTALL_REMINDER');
+    assert.equal(reminderTemplateFor(STAGES.APP_INSTALL_PENDING, 'PARENT'), 'APP_INSTALL_REMINDER');
+    assert.equal(reminderTemplateFor(STAGES.APP_INSTALL_PENDING, 'STUDENT'), 'APP_INSTALL_REMINDER_STUDENT');
     assert.equal(reminderTemplateFor(STAGES.IN_APP_ONBOARDING, 'STUDENT'), 'ONBOARDING_NUDGE');
     assert.equal(reminderTemplateFor(STAGES.IN_APP_ONBOARDING, 'PARENT'), null);
   });
