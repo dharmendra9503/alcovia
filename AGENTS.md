@@ -14,7 +14,6 @@ channels, and staff use an admin panel to watch and step in.
 - Design (diagrams + notes): Eraser file "Alcovia Onboarding Engine – System Design", sections 01–08
 - Every table and column in plain language: `DATABASE_TABLES.md`
 - Every assumption (A1, A2…): `ASSUMPTIONS.md`
-- `INTERVIEW_PREP.md` is private and git-ignored — do not edit or reference it in code
 
 ## Repository map
 
