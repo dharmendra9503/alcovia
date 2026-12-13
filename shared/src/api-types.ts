@@ -429,3 +429,10 @@ export interface AttentionResponse {
   failedEnrollments: AttentionItem[];
   total: number;
 }
+
+// ── Staff actions (modules/admin/staff-actions) ──────────────────────────────
+
+/** Reply to every staff action: what happened, in plain words. */
+export interface ActionResult {
+  message: string;
+}

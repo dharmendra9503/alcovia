@@ -158,3 +158,11 @@ is an item that was removed.
 | # | Assumption | Status |
 |---|---|---|
 | A104 | The student answers in order: they can go back and change any earlier answer, but not skip ahead. Once the last question is answered the student is Active and the answers are read-only (changes go through the mentor). | Proposed |
+
+### Phase 6 · Admin panel
+
+| # | Assumption | Status |
+|---|---|---|
+| A105 | A manual resend follows the same rules as automatic messages: quiet hours, channel order, retries and fallback. A CRO who wants to talk at 10 PM calls instead. | Proposed |
+| A106 | Resolving an escalation does not restart the automatic reminders: the CRO has taken over, and can still resend or move the student on by hand. Closing a student cancels everything still waiting, including CRO alerts. | Proposed |
+| A107 | Every staff action needs a written reason (or a choice, for reassigning) and is recorded with the staff member's name in the audit log. | Proposed |

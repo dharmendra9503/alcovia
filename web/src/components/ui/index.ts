@@ -7,6 +7,7 @@ export { Badge, type BadgeTone } from './Badge.tsx';
 export { Button } from './Button.tsx';
 export { Card } from './Card.tsx';
 export { DescriptionList } from './DescriptionList.tsx';
+export { Dialog } from './Dialog.tsx';
 export { EmptyState } from './EmptyState.tsx';
 export { FilterBar, FilterSearch, FilterSelect, FilterToggle } from './FilterBar.tsx';
 export { Highlight, PageHeader } from './PageHeader.tsx';
