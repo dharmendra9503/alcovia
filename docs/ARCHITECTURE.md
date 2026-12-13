@@ -195,3 +195,7 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   archives the old set and logs `PUBLISH_QUESTION_SET`. Published sets are never edited (A27):
   students' answers point at their questions. The editor runs the same validation live and has
   a "try the flow" preview built on `nextQuestion`.
+- **Rules without JSON:** `RuleBuilder.tsx` — "Always show" or "Show only when…", then rows of
+  *earlier question · is / is not / is one of · answer* (dropdowns and tick-boxes from that
+  question's options), matched by ALL or ANY. It writes the same rule shape the engine reads;
+  `describeRule()` shows it in plain English everywhere.

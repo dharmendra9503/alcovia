@@ -2,7 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 
 import type { QuestionSetDetailResponse } from '@alcovia/shared/api-types.ts';
-import { validateQuestionSet, type QuestionDefinition, type RuleGroup } from '@alcovia/shared/question-rules.ts';
+import {
+  validateQuestionSet,
+  type QuestionDefinition,
+  type RuleGroup,
+  type RuleNode,
+} from '@alcovia/shared/question-rules.ts';
 
 import { ApiRequestError, api } from '../../../api/client.ts';
 import { StatusBadge } from '../../../components/StatusBadge.tsx';
@@ -17,6 +22,8 @@ import {
   TextField,
 } from '../../../components/ui/index.ts';
 import { FlowPreview } from './FlowPreview.tsx';
+import { RuleBuilder } from './RuleBuilder.tsx';
+import { describeRule } from './rule-text.ts';
 
 const ANSWER_TYPES = [
   { value: 'SINGLE_CHOICE', label: 'One choice' },
@@ -25,13 +32,13 @@ const ANSWER_TYPES = [
   { value: 'NUMBER', label: 'Number' },
 ];
 
-/** What the form edits: options as lines, the rule as JSON text (v1: a checked JSON box — A26/A79). */
+/** What the form edits: options as lines; the rule is built with dropdowns (RuleBuilder). */
 interface EditableQuestion {
   question_key: string;
   question_text: string;
   answer_type: QuestionDefinition['answer_type'];
   optionsText: string;
-  ruleText: string;
+  rule: RuleGroup | null;
 }
 
 const toEditable = (question: QuestionDefinition): EditableQuestion => ({
@@ -39,21 +46,27 @@ const toEditable = (question: QuestionDefinition): EditableQuestion => ({
   question_text: question.question_text,
   answer_type: question.answer_type,
   optionsText: (question.answer_options ?? []).join('\n'),
-  ruleText: question.show_if_rule ? JSON.stringify(question.show_if_rule) : '',
+  rule: question.show_if_rule,
 });
 
-/** Back to the shape the server and the rules use. A rule that isn't JSON is reported, not sent. */
-function toDefinitions(questions: EditableQuestion[]): { definitions: QuestionDefinition[]; jsonProblems: string[] } {
-  const jsonProblems: string[] = [];
-  const definitions = questions.map((question, index) => {
-    let rule: RuleGroup | null = null;
-    if (question.ruleText.trim()) {
-      try {
-        rule = JSON.parse(question.ruleText) as RuleGroup;
-      } catch {
-        jsonProblems.push(`Question ${index + 1} (${question.question_key}): the rule is not valid JSON.`);
-      }
-    }
+/** Drops empty values a half-filled condition can leave (e.g. "is one of" with nothing ticked yet). */
+function cleanRule(rule: RuleGroup | null): RuleGroup | null {
+  if (!rule) return null;
+  const tidy = (node: RuleNode): RuleNode =>
+    'all' in node
+      ? { all: node.all.map(tidy) }
+      : 'any' in node
+        ? { any: node.any.map(tidy) }
+        : {
+            ...node,
+            value: Array.isArray(node.value) ? node.value.filter(item => String(item).trim() !== '') : node.value,
+          };
+  return tidy(rule) as RuleGroup;
+}
+
+/** Back to the shape the server and the rules use. */
+function toDefinitions(questions: EditableQuestion[]): QuestionDefinition[] {
+  return questions.map((question, index) => {
     const isChoice = question.answer_type === 'SINGLE_CHOICE' || question.answer_type === 'MULTI_CHOICE';
     return {
       question_key: question.question_key.trim(),
@@ -65,11 +78,10 @@ function toDefinitions(questions: EditableQuestion[]): { definitions: QuestionDe
             .map(line => line.trim())
             .filter(Boolean)
         : null,
-      show_if_rule: rule,
+      show_if_rule: cleanRule(question.rule),
       display_order: index + 1,
     };
   });
-  return { definitions, jsonProblems };
 }
 
 const EMPTY_QUESTION: EditableQuestion = {
@@ -77,7 +89,7 @@ const EMPTY_QUESTION: EditableQuestion = {
   question_text: '',
   answer_type: 'SINGLE_CHOICE',
   optionsText: '',
-  ruleText: '',
+  rule: null,
 };
 
 export default function QuestionSetPage() {
@@ -103,8 +115,8 @@ export default function QuestionSetPage() {
       .catch((err: Error) => setError(err.message));
   }, [setId]);
 
-  const { definitions, jsonProblems } = useMemo(() => toDefinitions(questions), [questions]);
-  const problems = useMemo(() => [...jsonProblems, ...validateQuestionSet(definitions)], [definitions, jsonProblems]);
+  const definitions = useMemo(() => toDefinitions(questions), [questions]);
+  const problems = useMemo(() => validateQuestionSet(definitions), [definitions]);
 
   if (error && !detail) return <Alert tone="danger">{error}</Alert>;
   if (!detail) {
@@ -135,7 +147,6 @@ export default function QuestionSetPage() {
         await api.delete(`/admin/question-sets/${setId}`);
         return navigate('/admin/questions');
       }
-      if (jsonProblems.length > 0) throw new Error(jsonProblems.join(' '));
       const saved = await api.put<QuestionSetDetailResponse>(`/admin/question-sets/${setId}`, {
         name,
         questions: definitions,
@@ -171,7 +182,7 @@ export default function QuestionSetPage() {
           }
           description={
             isDraft
-              ? 'Edit, check, then publish. Rules can only use answers to EARLIER questions.'
+              ? 'Edit, check, then publish. A question can depend only on answers to questions ABOVE it.'
               : `Read-only. ${detail.set.studentCount} student(s) use this version.`
           }
           actions={
@@ -272,16 +283,14 @@ export default function QuestionSetPage() {
                       />
                     </label>
                   )}
-                  <label className="block text-xs font-medium text-ink-600">
-                    Show only if (rule, JSON — empty = always)
-                    <textarea
-                      rows={4}
-                      value={question.ruleText}
-                      placeholder='{"all":[{"question":"grade","op":"in","value":["11","12"]}]}'
-                      onChange={event => update(index, { ruleText: event.target.value })}
-                      className="mt-1.5 block w-full rounded-lg border-0 p-2 font-mono text-[11px] text-ink-900 ring-1 ring-ink-300 ring-inset placeholder:text-ink-300 focus:ring-2 focus:ring-gold-400 focus:outline-none"
+                  <div className="sm:col-span-2">
+                    <p className="mb-1.5 text-xs font-medium text-ink-600">When is this question shown?</p>
+                    <RuleBuilder
+                      rule={question.rule}
+                      earlierQuestions={definitions.slice(0, index)}
+                      onChange={rule => update(index, { rule })}
                     />
-                  </label>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-2 text-[13px]">
@@ -295,9 +304,7 @@ export default function QuestionSetPage() {
                         <Badge key={option}>{option}</Badge>
                       ))}
                   </div>
-                  <p className="font-mono text-[11px] text-ink-500">
-                    {question.ruleText ? `show if ${question.ruleText}` : 'always shown'}
-                  </p>
+                  <p className="text-[12px] text-forest-700">{describeRule(question.rule, definitions)}</p>
                 </div>
               )}
             </Card>
