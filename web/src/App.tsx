@@ -5,6 +5,8 @@ import { AppShell } from './components/layout/AppShell.tsx';
 import { StaffMenu } from './components/layout/StaffMenu.tsx';
 import { EmptyState } from './components/ui/index.ts';
 import OutboxPage from './pages/admin/OutboxPage.tsx';
+import AuditLogPage from './pages/admin/settings/AuditLogPage.tsx';
+import SettingsPage from './pages/admin/settings/SettingsPage.tsx';
 import AttentionPage from './pages/admin/overview/AttentionPage.tsx';
 import PipelinePage from './pages/admin/overview/PipelinePage.tsx';
 import QuestionSetPage from './pages/admin/questions/QuestionSetPage.tsx';
@@ -52,6 +54,8 @@ export default function App() {
                 <Route path="outbox" element={<OutboxPage />} />
                 <Route path="questions" element={<QuestionSetsPage />} />
                 <Route path="questions/:setId" element={<QuestionSetPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="audit-log" element={<AuditLogPage />} />
                 <Route path="system" element={<SystemStatusPage />} />
                 <Route path="*" element={<EmptyState title="Page not found" />} />
               </Routes>

@@ -26,6 +26,7 @@ import {
 } from '../../../components/ui/index.ts';
 import { formatIst } from '../../../lib/format.ts';
 import { StudentActions } from './StudentActions.tsx';
+import { StudentAuditCard } from './StudentAuditCard.tsx';
 
 const stageName = (stage: string | null) => (stage === null ? 'Start' : isStage(stage) ? STAGE_LABELS[stage] : stage);
 
@@ -135,6 +136,8 @@ export default function StudentDetailPage() {
               ))}
             </ol>
           </Card>
+
+          <StudentAuditCard studentId={student.id} refreshKey={student.isAutomationPaused ? 1 : 0} />
 
           <Card title="Enrollment events" description="Every payment or trial request received for this student.">
             <Table

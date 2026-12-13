@@ -44,6 +44,12 @@ Sign in at http://localhost:5173, then:
   questions one by one — the last answer makes the student Active.
 - **Onboarding questions**: make a draft, add a question with a rule (e.g. show only for class
   11–12), check it in "Try the flow", publish — new students get the new version.
+- **Pipeline / Needs attention**: where everyone is, and the list a CRO works through
+  (resolve escalations, retry failed jobs, confirm unconfirmed messages).
+- **A student → Step in**: pause / resume, resend, move forward, reassign, close — each asks for a
+  reason and lands in the **Audit log**.
+- **Settings**: reminders per stage, allowed hours, channel order ("WhatsApp first, then email"),
+  retries, link expiry, and the master switch — live, no deploy.
 - **Demo tools → Provider failures**: make WhatsApp / SMS / email fail to watch retries,
   fallback and escalation in the **Message outbox**.
 

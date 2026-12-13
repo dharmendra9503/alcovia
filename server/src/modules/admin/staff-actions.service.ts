@@ -225,6 +225,9 @@ export async function reassignCro(studentId: number, staffId: number, croId: num
     });
     if (!cro) throw badRequest('Choose an active CRO.');
     if (student.assigned_cro_id === croId) return { message: `Already assigned to ${cro.name}.` };
+    const previousCro = student.assigned_cro_id
+      ? await StaffUser.findByPk(student.assigned_cro_id, { transaction: t })
+      : null;
     await Student.update({ assigned_cro_id: croId }, { where: { id: studentId }, transaction: t });
     await CroEscalation.update(
       { assigned_cro_id: croId },
@@ -235,7 +238,12 @@ export async function reassignCro(studentId: number, staffId: number, croId: num
         staffId,
         studentId,
         action: AUDIT_ACTION_TYPES.REASSIGN_CRO,
-        details: { fromCroId: student.assigned_cro_id, toCroId: croId },
+        details: {
+          fromCroId: student.assigned_cro_id,
+          fromCroName: previousCro?.name ?? null,
+          toCroId: croId,
+          toCroName: cro.name,
+        },
       },
       t
     );
