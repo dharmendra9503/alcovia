@@ -10,7 +10,7 @@ import type { StaffUserModel } from '#models/StaffUser.ts';
 import { findActiveStaffByEmail, findActiveStaffById } from './auth.repository.ts';
 
 /**
- * Simple staff login (A10, A79): email + password → a signed token in an
+ * Simple staff login (A79): email + password → a signed token in an
  * httpOnly cookie. Roles are returned but not enforced in v1.
  *
  * The token holds only the staff id. Every request re-loads the staff row, so

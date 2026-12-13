@@ -8,7 +8,7 @@ import type { JobSpec } from '#modules/scheduler/job-spec.ts';
  * Pure: no database, no clock, so it is easy to read and to unit test.
  *
  * Reminders are not scheduled here. Reminder 1 is counted from the moment the
- * first message actually reaches the main recipient (A83) — a payment at 11 PM
+ * first message actually reaches the main recipient (A56) — a payment at 11 PM
  * sends the link at 8 AM, so reminder 1 belongs at 12 PM, not 3 AM. The sender
  * (Phase 3) schedules it after that first send.
  */

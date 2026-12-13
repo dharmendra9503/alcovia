@@ -14,7 +14,7 @@ import {
  * template variables of each send (see modules/templates when built).
  *
  * DLT template IDs and WhatsApp template names are demo values: in production
- * each one must be registered on the DLT portal / approved by Meta (A32).
+ * each one must be registered on the DLT portal / approved by Meta (A88).
  */
 type TemplateDefinition = {
   key: TemplateKey;

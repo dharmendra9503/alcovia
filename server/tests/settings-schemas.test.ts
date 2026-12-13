@@ -5,7 +5,7 @@ import { DEFAULT_SETTINGS } from '@alcovia/shared/settings.ts';
 
 import { validateSettingValue } from '#modules/settings/settings.schemas.ts';
 
-describe('setting validation (A33)', () => {
+describe('setting validation', () => {
   it('accepts every default value', () => {
     for (const [key, value] of Object.entries(DEFAULT_SETTINGS)) {
       assert.doesNotThrow(() => validateSettingValue(key, value), `default for ${key} should be valid`);

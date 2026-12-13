@@ -12,7 +12,7 @@
 | Times end with `_at`, stored in UTC | `expires_at`, `first_login_at` |
 | `created_at` + `updated_at` everywhere | Append-only logs (`student_stage_history`, `notification_status_events`, `staff_audit_log`): `created_at` only |
 | Fixed value lists are VARCHAR, validated in code | Values in `shared/src/statuses.ts`; the Eraser diagrams show the allowed values as "enum" |
-| JSON only when the shape varies or is someone else's data | `raw_payload`, `show_if_rule`, `setting_value`, `form_answers` (fields not fixed yet, A17/A19) |
+| JSON only when the shape varies or is someone else's data | `raw_payload`, `show_if_rule`, `setting_value`, `form_answers` (fields not fixed yet, A17) |
 | Indexes for every hot query | `scheduled_jobs (status, run_at)` etc. |
 
 Migrations: one file per change, `NNN-short-name.ts`, written as SQL inside

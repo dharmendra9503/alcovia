@@ -84,7 +84,7 @@ validation: `server/src/modules/settings/settings.schemas.ts`.
    student created in `PARENT_FORM_PENDING` with a CRO (fewest onboarding students) →
    form link row → jobs: `SEND_PARENT_FORM_LINK` (now) and `SEND_NOTIFICATION` /
    `CRO_NEW_STUDENT` (CRO's allowed hours). All one transaction (`enrollment.service.ts`).
-   Reminder 1 is scheduled by the sender after the first message reaches the parent (A83).
+   Reminder 1 is scheduled by the sender after the first message reaches the parent (A56).
 2. Reminder job → one send job per recipient, each `run_at = nextAllowedTime(now, getQuietHoursFor(recipient))`.
 3. Send job → notification row + detail row saved → provider called → status webhooks.
 4. Form submitted → `APP_INSTALL_PENDING` (cancel form reminders, send app link).
