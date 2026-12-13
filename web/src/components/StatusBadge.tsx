@@ -2,12 +2,12 @@ import { Badge, type BadgeTone } from './ui/index.ts';
 
 /** Job and enrollment statuses share one colour scheme. */
 const TONES: Record<string, BadgeTone> = {
-  PENDING: 'warning',
-  RUNNING: 'info',
+  PENDING: 'gold',
+  RUNNING: 'forest',
   DONE: 'success',
   CANCELLED: 'neutral',
   FAILED: 'danger',
-  RECEIVED: 'info',
+  RECEIVED: 'forest',
   PROCESSED: 'success',
   IGNORED: 'neutral',
   CREATED: 'success',

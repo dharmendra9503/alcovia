@@ -46,7 +46,7 @@ export default function StudentDetailPage() {
     );
   if (!student) {
     return (
-      <p className="flex items-center gap-2 text-sm text-slate-500">
+      <p className="flex items-center gap-2 text-sm text-ink-500">
         <Spinner className="size-4" /> Loading…
       </p>
     );
@@ -60,7 +60,7 @@ export default function StudentDetailPage() {
 
   return (
     <>
-      <Link to="/admin/students" className="text-sm text-slate-500 hover:text-slate-900">
+      <Link to="/admin/students" className="text-xs text-ink-500 transition-colors hover:text-forest-800">
         ← Students
       </Link>
       <div className="mt-2">
@@ -71,7 +71,8 @@ export default function StudentDetailPage() {
               {student.isAutomationPaused && <Badge tone="danger">Automation paused</Badge>}
             </span>
           }
-          description={`Student #${student.id} · enrolled ${formatIst(student.createdAt)}`}
+          eyebrow={`Student #${student.id}`}
+          description={`Enrolled ${formatIst(student.createdAt)}`}
         />
       </div>
 
@@ -93,8 +94,8 @@ export default function StudentDetailPage() {
                 {student.scheduledJobs.map(job => (
                   <tr key={job.id}>
                     <Td>
-                      <p className="font-medium text-slate-900">{job.jobType}</p>
-                      <p className="font-mono text-xs text-slate-400">{job.dedupeKey}</p>
+                      <p className="font-medium text-ink-900">{job.jobType}</p>
+                      <p className="font-mono text-xs text-ink-400">{job.dedupeKey}</p>
                     </Td>
                     <Td className="whitespace-nowrap">{formatIst(job.runAt)}</Td>
                     <Td>
@@ -110,13 +111,13 @@ export default function StudentDetailPage() {
             <ol className="space-y-4">
               {student.stageHistory.map(entry => (
                 <li key={entry.id} className="flex gap-3">
-                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-brand-500" />
+                  <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold-400 ring-4 ring-gold-100" />
                   <div className="text-sm">
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-ink-900">
                       {stageName(entry.fromStage)} → {stageName(entry.toStage)}
                     </p>
-                    <p className="text-slate-500">{entry.reason}</p>
-                    <p className="text-xs text-slate-400">
+                    <p className="text-ink-500">{entry.reason}</p>
+                    <p className="text-xs text-ink-400">
                       {formatIst(entry.createdAt)} · by {entry.changedBy ?? 'system'}
                     </p>
                   </div>
@@ -139,15 +140,15 @@ export default function StudentDetailPage() {
                 <tr key={event.id}>
                   <Td>
                     {event.source}
-                    {event.grantedBy && <p className="text-xs text-slate-400">by {event.grantedBy}</p>}
+                    {event.grantedBy && <p className="text-xs text-ink-400">by {event.grantedBy}</p>}
                   </Td>
                   <Td>
                     <span className="font-mono text-xs">{event.sourceReferenceId}</span>
-                    <p className="text-xs text-slate-400">{formatIst(event.createdAt)}</p>
+                    <p className="text-xs text-ink-400">{formatIst(event.createdAt)}</p>
                   </Td>
                   <Td>
                     <StatusBadge status={event.processingStatus} />
-                    {event.processingError && <p className="mt-1 text-xs text-slate-500">{event.processingError}</p>}
+                    {event.processingError && <p className="mt-1 text-xs text-ink-500">{event.processingError}</p>}
                   </Td>
                 </tr>
               ))}
@@ -169,7 +170,7 @@ export default function StudentDetailPage() {
 
           <Card title="Parent form link">
             {!student.parentFormLink ? (
-              <p className="text-sm text-slate-500">No link yet.</p>
+              <p className="text-sm text-ink-500">No link yet.</p>
             ) : (
               <div className="space-y-3 text-sm">
                 <div className="flex items-center gap-2">
@@ -180,9 +181,9 @@ export default function StudentDetailPage() {
                   ) : (
                     <Badge tone="danger">Expired</Badge>
                   )}
-                  <span className="text-slate-500">expires {formatIst(student.parentFormLink.expiresAt)}</span>
+                  <span className="text-ink-500">expires {formatIst(student.parentFormLink.expiresAt)}</span>
                 </div>
-                <p className="rounded-lg bg-slate-50 p-2 font-mono text-xs break-all text-slate-600">
+                <p className="rounded-lg bg-ink-50 p-2 font-mono text-xs break-all text-ink-600">
                   {student.parentFormLink.url}
                 </p>
                 <Button variant="secondary" size="sm" onClick={() => void copyLink(student.parentFormLink!.url)}>

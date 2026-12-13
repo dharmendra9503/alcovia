@@ -1,29 +1,88 @@
 /*
- * Tailwind CSS v4. Design tokens (colours, font) live in @theme below; every
- * screen is built from our own components in src/components/ui — pages should
- * not invent new colours or one-off styles.
+ * Tailwind CSS v4 + the Alcovia brand.
+ *
+ * Colours come from alcovia.life's own palette (forest green, gold, warm cream,
+ * and the maroon of the logo). Type is JetBrains Mono everywhere — bundled with
+ * the app, no external font request. Every screen is built from the components
+ * in src/components/ui; pages should not invent new colours or one-off styles.
  */
 @import 'tailwindcss';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/jetbrains-mono/wght-italic.css';
 
 @theme {
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Brand: Alcovia indigo */
-  --color-brand-50: #eef2ff;
-  --color-brand-100: #e0e7ff;
-  --color-brand-200: #c7d2fe;
-  --color-brand-500: #6366f1;
-  --color-brand-600: #4f46e5;
-  --color-brand-700: #4338ca;
-  --color-brand-900: #312e81;
+  /* Warm neutrals: cream page → ink text */
+  --color-ink-50: #f6f5f3;
+  --color-ink-100: #eeece8;
+  --color-ink-200: #e3e0da;
+  --color-ink-300: #d3d0c9;
+  --color-ink-400: #a19e97;
+  --color-ink-500: #6f6d68;
+  --color-ink-600: #55534e;
+  --color-ink-700: #3d3b37;
+  --color-ink-800: #24221f;
+  --color-ink-900: #0c0c0c;
+
+  /* Forest green: the brand's dark surfaces */
+  --color-forest-50: #eef4f1;
+  --color-forest-100: #d6e6df;
+  --color-forest-200: #a8cabd;
+  --color-forest-300: #6e9f8c;
+  --color-forest-400: #3f7a64;
+  --color-forest-500: #225c47;
+  --color-forest-600: #154636;
+  --color-forest-700: #0e382a;
+  --color-forest-800: #0a2e23;
+  --color-forest-900: #08261e;
+  --color-forest-950: #04160f;
+
+  /* Gold: the brand's accent and main buttons */
+  --color-gold-50: #fdf8e6;
+  --color-gold-100: #faefc2;
+  --color-gold-200: #f5df88;
+  --color-gold-300: #f0cf5c;
+  --color-gold-400: #eabf36;
+  --color-gold-500: #d4af37;
+  --color-gold-600: #b48d1c;
+  --color-gold-700: #8a6a12;
+  --color-gold-800: #634b09;
+  --color-gold-900: #433204;
+
+  /* Maroon: from the logo; used for alerts that need a human */
+  --color-maroon-50: #faedf0;
+  --color-maroon-100: #f2d2da;
+  --color-maroon-400: #b4475f;
+  --color-maroon-500: #973349;
+  --color-maroon-600: #7d2638;
+  --color-maroon-700: #5f1c2b;
+  --color-maroon-900: #2e1119;
+
+  /* Cream text on forest */
+  --color-cream: #e5d1be;
+
+  --shadow-gold: 0 4px 15px 0 rgb(234 191 54 / 0.3);
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   html {
-    @apply bg-slate-50 text-slate-800 antialiased;
+    @apply bg-ink-50 font-sans text-[13.5px] text-ink-800 antialiased;
+    font-feature-settings:
+      'calt' 1,
+      'zero' 1;
+  }
+  ::selection {
+    @apply bg-gold-300 text-ink-900;
   }
   code {
-    @apply rounded bg-slate-100 px-1 py-0.5 font-mono text-[0.85em] text-slate-700;
+    @apply rounded bg-ink-100 px-1 py-0.5 font-mono text-[0.85em] text-ink-700;
   }
+}
+
+/* Small uppercase label with wide letter spacing, as on alcovia.life ("NEXT EVENT"). */
+@utility eyebrow {
+  @apply text-[11px] font-semibold tracking-[0.28em] uppercase;
 }

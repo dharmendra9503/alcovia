@@ -17,7 +17,7 @@ export function TextField({ label, hint, error, className, id, ...rest }: TextFi
   const helpId = `${inputId}-help`;
   return (
     <div className={className}>
-      <label htmlFor={inputId} className="block text-sm font-medium text-slate-700">
+      <label htmlFor={inputId} className="block text-xs font-medium text-ink-600">
         {label}
       </label>
       <input
@@ -25,14 +25,14 @@ export function TextField({ label, hint, error, className, id, ...rest }: TextFi
         aria-invalid={error ? true : undefined}
         aria-describedby={hint || error ? helpId : undefined}
         className={cn(
-          'mt-1.5 block h-10 w-full rounded-lg border-0 bg-white px-3 text-sm text-slate-900 shadow-sm ring-1 ring-inset',
-          'placeholder:text-slate-400 focus:ring-2 focus:ring-inset focus:outline-none',
-          error ? 'ring-rose-300 focus:ring-rose-500' : 'ring-slate-300 focus:ring-brand-600'
+          'mt-1.5 block h-10 w-full rounded-lg border-0 bg-white px-3 text-[13px] text-ink-900 ring-1 ring-inset',
+          'transition-shadow placeholder:text-ink-400 focus:ring-2 focus:ring-inset focus:outline-none',
+          error ? 'ring-maroon-400 focus:ring-maroon-500' : 'ring-ink-300 focus:ring-gold-400'
         )}
         {...rest}
       />
       {(error || hint) && (
-        <p id={helpId} className={cn('mt-1.5 text-xs', error ? 'text-rose-600' : 'text-slate-500')}>
+        <p id={helpId} className={cn('mt-1.5 text-xs', error ? 'text-maroon-600' : 'text-ink-500')}>
           {error ?? hint}
         </p>
       )}

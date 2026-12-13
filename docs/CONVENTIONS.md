@@ -40,10 +40,20 @@ Migrations: one file per change, `NNN-short-name.ts`, written as SQL inside
 ## Web code
 
 - Styling: **Tailwind CSS v4** (`@tailwindcss/vite`) with our own components — no UI kit.
-  - Design tokens (brand colours, font) live once in `web/src/styles.css` (`@theme`).
+  - **Brand** (from alcovia.life): `forest` green surfaces, `gold` accent and main buttons,
+    warm `ink` neutrals on a cream page, `maroon` (from the logo) for errors and escalations.
+    Never use Tailwind's default `slate`/`indigo`/`rose` — use these scales.
+  - **Font:** JetBrains Mono everywhere, bundled from `@fontsource-variable/jetbrains-mono`
+    (no external font request).
+  - **Logo:** `components/BrandLogo.tsx` (`on-dark`, `on-light`, `symbol`); files in
+    `web/public/brand/`.
+  - Patterns: the `eyebrow` utility for small wide-spaced capitals; `PageHeader` takes an
+    `eyebrow` and `<Highlight>` for one gold italic word in a title; `Card tone="dark"` for
+    the one panel on a page that should stand out.
+  - Design tokens live once in `web/src/styles.css` (`@theme`).
   - Build pages from `web/src/components/ui/` (`Button`, `Card`, `Badge`, `Alert`,
-    `TextField`, `PageHeader`, `DescriptionList`, `EmptyState`, `Spinner`). Need something
-    new? Add a component there instead of styling it inside a page.
+    `TextField`, `SelectField`, `Table`, `PageHeader`, `DescriptionList`, `EmptyState`,
+    `Spinner`). Need something new? Add a component there instead of styling it inside a page.
   - Join conditional classes with `cn()` from `web/src/lib/cn.ts`.
   - The admin frame is `components/layout/AppShell.tsx`; sidebar links live in
     `components/layout/navigation.ts`.

@@ -4,7 +4,16 @@ import type { SimulatePaymentRequest, SimulatePaymentResponse } from '@alcovia/s
 
 import { api } from '../../../api/client.ts';
 import { EnrollmentResultAlert } from '../../../components/EnrollmentResultAlert.tsx';
-import { Alert, Badge, Button, Card, PageHeader, SelectField, TextField } from '../../../components/ui/index.ts';
+import {
+  Alert,
+  Badge,
+  Button,
+  Card,
+  Highlight,
+  PageHeader,
+  SelectField,
+  TextField,
+} from '../../../components/ui/index.ts';
 
 const SAMPLE = {
   parentName: 'Meera Iyer',
@@ -54,9 +63,13 @@ export default function PaymentSimulatorPage() {
   return (
     <>
       <PageHeader
+        eyebrow="Demo tools · test mode"
         title={
           <span className="flex items-center gap-3">
-            Razorpay payment <Badge tone="warning">Test mode</Badge>
+            <span>
+              Razorpay <Highlight>payment</Highlight>
+            </span>
+            <Badge tone="gold">Test mode</Badge>
           </span>
         }
         description="Sends a signed payment.captured webhook through the real handler — the same path a live payment takes."
@@ -109,15 +122,15 @@ export default function PaymentSimulatorPage() {
         </Card>
         <Card title="What happened">
           {!response ? (
-            <p className="text-sm text-slate-500">Send a payment to see the server’s answer for each delivery.</p>
+            <p className="text-xs text-ink-500">Send a payment to see the server’s answer for each delivery.</p>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-ink-500">
                 Payment <code>{response.paymentId}</code>
               </p>
               {response.deliveries.map((delivery, index) => (
                 <div key={index}>
-                  <p className="mb-1 text-xs font-medium text-slate-500">
+                  <p className="mb-1 text-xs font-medium text-ink-500">
                     Delivery {index + 1} · HTTP {delivery.httpStatus}
                   </p>
                   <EnrollmentResultAlert result={delivery.result} />

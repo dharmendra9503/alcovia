@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../../auth/AuthProvider.tsx';
+import { BrandLogo } from '../../components/BrandLogo.tsx';
 import { Alert, Button, TextField } from '../../components/ui/index.ts';
 
 /** Staff login for the admin panel. */
@@ -33,27 +34,32 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="grid min-h-screen lg:grid-cols-2">
-      <div className="hidden flex-col justify-between bg-brand-900 p-12 text-white lg:flex">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-lg bg-white/10 font-bold">A</span>
-          <span className="font-semibold">Alcovia</span>
-        </div>
-        <div>
-          <h2 className="text-3xl font-semibold tracking-tight">Every student, onboarded. No chasing.</h2>
-          <p className="mt-3 max-w-md text-brand-200">
+    <div className="grid min-h-screen lg:grid-cols-[1.1fr_1fr]">
+      <div className="relative hidden overflow-hidden bg-forest-900 p-14 text-ink-50 lg:flex lg:flex-col lg:justify-between">
+        <div aria-hidden="true" className="absolute -top-24 -right-24 size-96 rounded-full bg-gold-400/10 blur-3xl" />
+        <BrandLogo variant="on-dark" className="h-32 w-32" />
+        <div className="relative">
+          <p className="eyebrow text-gold-400">Staff panel</p>
+          <h2 className="mt-4 text-4xl leading-tight font-semibold tracking-tight">
+            Every student, <span className="text-gold-400 italic">onboarded.</span>
+            <br />
+            No chasing.
+          </h2>
+          <p className="mt-5 max-w-md text-[13px] leading-relaxed text-cream/80">
             Payment to first lesson on autopilot — reminders that respect quiet hours, fallbacks when a channel fails,
             and a clear list of who needs a human.
           </p>
         </div>
-        <p className="text-sm text-brand-200">Onboarding Engine · Staff panel</p>
+        <p className="eyebrow text-[10px] text-ink-50/40">Ahead of the curve</p>
       </div>
 
       <div className="flex items-center justify-center px-6 py-12">
-        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-5" noValidate>
+        <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-6" noValidate>
+          <BrandLogo variant="on-light" className="mx-auto h-28 w-28 lg:hidden" />
           <div>
-            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
-            <p className="mt-1 text-sm text-slate-500">Use your Alcovia staff account.</p>
+            <p className="eyebrow text-ink-500">Welcome back</p>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink-900">Sign in</h1>
+            <p className="mt-1 text-xs text-ink-500">Use your Alcovia staff account.</p>
           </div>
           {error && <Alert tone="danger">{error}</Alert>}
           <TextField
@@ -76,7 +82,7 @@ export default function LoginPage() {
           <Button type="submit" className="w-full" isLoading={isSubmitting}>
             Sign in
           </Button>
-          <p className="text-center text-xs text-slate-400">Demo accounts are listed in the README.</p>
+          <p className="text-center text-[11px] text-ink-400">Demo accounts are listed in the README.</p>
         </form>
       </div>
     </div>
