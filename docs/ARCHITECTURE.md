@@ -56,7 +56,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
 | `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
 | `engagement` | Study logs, sessions, daily checks | 7 |
-| `dev-tools` | Razorpay payment simulator (Phase 2 ✅), fast-forward clock and student-app simulator later; test mode only | 2+ |
+| `dev-tools` | Razorpay payment simulator (2 ✅), fast-forward clock and provider failure switches and status simulation (3 ✅), student-app simulator later; test mode only | 2+ |
 
 ## 4. Policy functions — one rule, one place
 

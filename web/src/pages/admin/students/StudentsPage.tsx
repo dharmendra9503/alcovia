@@ -75,7 +75,7 @@ export default function StudentsPage() {
       <Card>
         {error && <Alert tone="danger">{error}</Alert>}
         {!students && !error && (
-          <p className="flex items-center gap-2 py-6 text-sm text-ink-500">
+          <p className="flex items-center gap-2 py-6 text-[13px] text-ink-500">
             <Spinner className="size-4" /> Loading students…
           </p>
         )}

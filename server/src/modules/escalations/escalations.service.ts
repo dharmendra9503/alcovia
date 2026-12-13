@@ -1,5 +1,6 @@
 import type { Transaction } from 'sequelize';
 
+import type { EscalationItem } from '@alcovia/shared/api-types.ts';
 import {
   ESCALATION_REASON_LABELS,
   JOB_TYPES,
@@ -14,7 +15,12 @@ import sequelize from '#database/index.ts';
 import type { CroEscalationModel } from '#models/CroEscalation.ts';
 import { cancelPendingStageReminders, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
-import { findOpenEscalation, insertEscalation, lockStudentForEscalation } from './escalations.repository.ts';
+import {
+  findOpenEscalation,
+  insertEscalation,
+  listEscalationsForStudent,
+  lockStudentForEscalation,
+} from './escalations.repository.ts';
 
 /**
  * Hands a student to their CRO: a task in the admin panel right away, and a
@@ -68,4 +74,21 @@ export async function openEscalation(
     return { escalation, created: true };
   };
   return outerTransaction ? run(outerTransaction) : sequelize.transaction(run);
+}
+
+export async function getStudentEscalations(studentId: number): Promise<EscalationItem[]> {
+  const rows = await listEscalationsForStudent(studentId);
+  return rows.map(row => {
+    const cro = (row as unknown as { assignedCro: { name: string } | null }).assignedCro;
+    return {
+      id: row.id,
+      reason: row.escalation_reason,
+      reasonLabel: ESCALATION_REASON_LABELS[row.escalation_reason],
+      status: row.status,
+      stageAtEscalation: row.stage_at_escalation,
+      assignedCroName: cro?.name ?? null,
+      createdAt: row.created_at.toISOString(),
+      resolvedAt: row.resolved_at ? row.resolved_at.toISOString() : null,
+    };
+  });
 }

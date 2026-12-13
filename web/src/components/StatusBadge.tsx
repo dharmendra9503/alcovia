@@ -13,6 +13,16 @@ const TONES: Record<string, BadgeTone> = {
   CREATED: 'success',
   DUPLICATE_EVENT: 'neutral',
   ALREADY_ENROLLED: 'neutral',
+  // message delivery
+  SENDING: 'forest',
+  ACCEPTED: 'forest',
+  DELIVERED: 'success',
+  READ: 'success',
+  BOUNCED: 'danger',
+  UNCONFIRMED: 'gold',
+  // escalations
+  OPEN: 'maroon',
+  RESOLVED: 'neutral',
 };
 
 export function StatusBadge({ status }: { status: string }) {

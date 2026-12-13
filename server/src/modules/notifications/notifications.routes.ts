@@ -1,11 +1,14 @@
 import { Router } from 'express';
 
+import type { OutboxResponse } from '@alcovia/shared/api-types.ts';
 import type { DeliveryStatus } from '@alcovia/shared/statuses.ts';
 
+import { requireStaff } from '#http/middlewares/require-staff.ts';
 import { requireTestMode } from '#http/middlewares/require-test-mode.ts';
 import { validate } from '#http/middlewares/validate.ts';
 
 import { applyDeliveryStatus } from './delivery-status.service.ts';
+import { getNotifications } from './notifications.service.ts';
 import { deliveryWebhookRules } from './notifications.validator.ts';
 
 export const notificationsRouter = Router();
@@ -33,3 +36,9 @@ notificationsRouter.post(
     res.json({ outcome });
   }
 );
+
+/** GET /api/admin/notifications — the outbox: newest messages to everyone. */
+notificationsRouter.get('/admin/notifications', requireStaff, async (_req, res) => {
+  const body: OutboxResponse = { notifications: await getNotifications({ limit: 150 }) };
+  res.json(body);
+});

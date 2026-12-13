@@ -136,7 +136,11 @@ export interface StudentDetail {
     expectedStudentStage: string | null;
     dedupeKey: string;
     payload: Record<string, unknown> | null;
+    /** What happened on the last run (or why it waits), e.g. "Quiet hours: held until 08:12". */
+    lastNote: string | null;
   }>;
+  notifications: NotificationItem[];
+  escalations: EscalationItem[];
   enrollmentEvents: Array<{
     id: number;
     source: string;
@@ -151,4 +155,58 @@ export interface StudentDetail {
 /** GET /api/admin/students/:id */
 export interface StudentDetailResponse {
   student: StudentDetail;
+}
+
+// ── Messages (modules/notifications) ─────────────────────────────────────────
+
+export interface NotificationItem {
+  id: number;
+  studentId: number;
+  studentName: string;
+  recipientType: string;
+  recipientAddress: string;
+  channel: string;
+  providerName: string;
+  templateKey: string;
+  deliveryStatus: string;
+  attemptNumber: number;
+  fallbackForNotificationId: number | null;
+  failureReason: string | null;
+  /** The exact text that was sent (WhatsApp / SMS text, or the email subject). */
+  preview: string;
+  sentAt: string | null;
+  createdAt: string;
+}
+
+/** GET /api/admin/notifications */
+export interface OutboxResponse {
+  notifications: NotificationItem[];
+}
+
+export interface EscalationItem {
+  id: number;
+  reason: string;
+  reasonLabel: string;
+  status: string;
+  stageAtEscalation: string;
+  assignedCroName: string | null;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+
+// ── Demo tools (modules/dev-tools, test mode only) ───────────────────────────
+
+/** GET/POST /api/dev/clock… */
+export interface ClockState {
+  offsetSeconds: number;
+  appTimeUtc: string;
+  appTimeIst: string;
+  /** When the next waiting job is due (app time), if any. */
+  nextJobAt: string | null;
+}
+
+export type MockFailureModeValue = 'none' | 'temporary' | 'permanent';
+/** GET/PUT /api/dev/mock-failures */
+export interface MockFailuresResponse {
+  failures: Record<'WHATSAPP' | 'SMS' | 'EMAIL', MockFailureModeValue>;
 }

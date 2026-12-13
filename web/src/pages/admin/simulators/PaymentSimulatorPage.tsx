@@ -125,7 +125,7 @@ export default function PaymentSimulatorPage() {
             <p className="text-xs text-ink-500">Send a payment to see the server’s answer for each delivery.</p>
           ) : (
             <div className="space-y-3">
-              <p className="text-sm text-ink-500">
+              <p className="text-[13px] text-ink-500">
                 Payment <code>{response.paymentId}</code>
               </p>
               {response.deliveries.map((delivery, index) => (

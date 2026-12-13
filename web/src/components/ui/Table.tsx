@@ -6,7 +6,7 @@ import { cn } from '../../lib/cn.ts';
 export function Table({ head, children }: { head: ReactNode; children: ReactNode }) {
   return (
     <div className="-mx-5 -my-4 overflow-x-auto">
-      <table className="min-w-full divide-y divide-ink-200 text-sm">
+      <table className="min-w-full divide-y divide-ink-200 text-[13px]">
         <thead className="bg-ink-50">{head}</thead>
         <tbody className="divide-y divide-ink-100">{children}</tbody>
       </table>

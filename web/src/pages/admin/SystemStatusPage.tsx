@@ -33,7 +33,7 @@ export default function SystemStatusPage() {
             </Alert>
           )}
           {!health && !error && (
-            <p className="flex items-center gap-2 text-sm text-ink-500">
+            <p className="flex items-center gap-2 text-[13px] text-ink-500">
               <Spinner className="size-4" /> Checking…
             </p>
           )}
@@ -54,7 +54,7 @@ export default function SystemStatusPage() {
         <Card title="Stages" description="The path every student follows.">
           <ol className="space-y-2">
             {STAGE_LIST.map((stage, index) => (
-              <li key={stage} className="flex items-center gap-3 text-sm">
+              <li key={stage} className="flex items-center gap-3 text-[13px]">
                 <span className="grid size-6 place-items-center rounded-full bg-forest-900 text-[11px] font-semibold text-gold-400">
                   {index + 1}
                 </span>

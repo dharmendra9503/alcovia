@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 
 import type { StudentDetail, StudentDetailResponse } from '@alcovia/shared/api-types.ts';
 import { STAGE_LABELS, isStage } from '@alcovia/shared/stages.ts';
 
 import { api } from '../../../api/client.ts';
+import { usePolling } from '../../../api/usePolling.ts';
+import { useTestMode } from '../../../api/useTestMode.ts';
+import { NotificationList } from '../../../components/NotificationList.tsx';
 import { StageBadge } from '../../../components/StageBadge.tsx';
 import { StatusBadge } from '../../../components/StatusBadge.tsx';
 import {
@@ -27,16 +30,10 @@ const stageName = (stage: string | null) => (stage === null ? 'Start' : isStage(
 /** Everything about one student: who, where in onboarding, what is scheduled, how they came in. */
 export default function StudentDetailPage() {
   const { studentId } = useParams();
-  const [student, setStudent] = useState<StudentDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const testMode = useTestMode();
+  const { data, error, refresh } = usePolling(() => api.get<StudentDetailResponse>(`/admin/students/${studentId}`));
+  const student: StudentDetail | null = data?.student ?? null;
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    api
-      .get<StudentDetailResponse>(`/admin/students/${studentId}`)
-      .then(response => setStudent(response.student))
-      .catch((err: Error) => setError(err.message));
-  }, [studentId]);
 
   if (error)
     return (
@@ -46,7 +43,7 @@ export default function StudentDetailPage() {
     );
   if (!student) {
     return (
-      <p className="flex items-center gap-2 text-sm text-ink-500">
+      <p className="flex items-center gap-2 text-[13px] text-ink-500">
         <Spinner className="size-4" /> Loading…
       </p>
     );
@@ -78,6 +75,14 @@ export default function StudentDetailPage() {
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
+          <Card title="Messages" description="Every try on every channel, newest first. Updates live.">
+            <NotificationList
+              notifications={student.notifications}
+              canSimulateStatus={testMode}
+              onChanged={() => void refresh()}
+            />
+          </Card>
+
           <Card title="Scheduled jobs" description="What the worker will do for this student, and when.">
             {student.scheduledJobs.length === 0 ? (
               <EmptyState title="Nothing scheduled" />
@@ -96,6 +101,7 @@ export default function StudentDetailPage() {
                     <Td>
                       <p className="font-medium text-ink-900">{job.jobType}</p>
                       <p className="font-mono text-xs text-ink-400">{job.dedupeKey}</p>
+                      {job.lastNote && <p className="mt-0.5 text-[11px] text-ink-500">{job.lastNote}</p>}
                     </Td>
                     <Td className="whitespace-nowrap">{formatIst(job.runAt)}</Td>
                     <Td>
@@ -112,7 +118,7 @@ export default function StudentDetailPage() {
               {student.stageHistory.map(entry => (
                 <li key={entry.id} className="flex gap-3">
                   <span className="mt-1.5 size-2 shrink-0 rounded-full bg-gold-400 ring-4 ring-gold-100" />
-                  <div className="text-sm">
+                  <div className="text-[13px]">
                     <p className="font-medium text-ink-900">
                       {stageName(entry.fromStage)} → {stageName(entry.toStage)}
                     </p>
@@ -157,6 +163,26 @@ export default function StudentDetailPage() {
         </div>
 
         <div className="space-y-6">
+          {student.escalations.length > 0 && (
+            <Card
+              title="Needs a human"
+              tone={student.escalations.some(item => item.status === 'OPEN') ? 'dark' : 'light'}
+            >
+              <ul className="space-y-3">
+                {student.escalations.map(item => (
+                  <li key={item.id} className="text-xs leading-relaxed">
+                    <div className="flex items-center gap-2">
+                      <StatusBadge status={item.status} />
+                      <span className="text-[11px] opacity-70">{formatIst(item.createdAt)}</span>
+                    </div>
+                    <p className="mt-1 font-medium first-letter:uppercase">{item.reasonLabel}</p>
+                    <p className="opacity-70">CRO: {item.assignedCroName ?? 'unassigned'}</p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           <Card title="People">
             <DescriptionList
               items={[
@@ -170,9 +196,9 @@ export default function StudentDetailPage() {
 
           <Card title="Parent form link">
             {!student.parentFormLink ? (
-              <p className="text-sm text-ink-500">No link yet.</p>
+              <p className="text-[13px] text-ink-500">No link yet.</p>
             ) : (
-              <div className="space-y-3 text-sm">
+              <div className="space-y-3 text-[13px]">
                 <div className="flex items-center gap-2">
                   {student.parentFormLink.usedAt ? (
                     <Badge tone="success">Submitted {formatIst(student.parentFormLink.usedAt)}</Badge>
