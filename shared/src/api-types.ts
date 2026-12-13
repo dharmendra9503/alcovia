@@ -201,8 +201,14 @@ export interface ClockState {
   offsetSeconds: number;
   appTimeUtc: string;
   appTimeIst: string;
-  /** When the next waiting job is due (app time), if any. */
-  nextJobAt: string | null;
+  /** The soonest job waiting for ANY student (each student has their own schedule). */
+  nextJob: {
+    at: string;
+    /** null for system jobs. */
+    studentName: string | null;
+    /** Plain words, e.g. "reminder 1 (Parent form pending)" or "message to parent: PARENT_FORM_LINK". */
+    description: string;
+  } | null;
 }
 
 export type MockFailureModeValue = 'none' | 'temporary' | 'permanent';

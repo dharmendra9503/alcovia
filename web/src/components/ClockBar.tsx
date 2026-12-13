@@ -72,8 +72,8 @@ export function ClockBar() {
         </button>
         <button
           type="button"
-          disabled={busy || !clockState.nextJobAt}
-          title={clockState.nextJobAt ? `Next job ${formatIst(clockState.nextJobAt)}` : 'Nothing waiting'}
+          disabled={busy || !clockState.nextJob}
+          title={clockState.nextJob ? `Jump to ${formatIst(clockState.nextJob.at)}` : 'Nothing waiting'}
           className={cn(button, 'border-gold-400/60 text-gold-400')}
           onClick={() => void act('/dev/clock/advance', { to: 'next-job' })}
         >
@@ -88,8 +88,15 @@ export function ClockBar() {
           Reset
         </button>
       </div>
-      {clockState.nextJobAt && (
-        <span className="ml-auto text-[11px] text-cream/70">next job {formatIst(clockState.nextJobAt)}</span>
+      {clockState.nextJob && (
+        <span className="ml-auto text-right text-[11px] leading-tight text-cream/70">
+          <span className="text-ink-50/45">next job (any student) · </span>
+          <span className="font-semibold text-ink-50">{clockState.nextJob.studentName ?? 'system'}</span>
+          {' · '}
+          {clockState.nextJob.description}
+          {' · '}
+          <span className="text-gold-300">{formatIst(clockState.nextJob.at)}</span>
+        </span>
       )}
     </div>
   );

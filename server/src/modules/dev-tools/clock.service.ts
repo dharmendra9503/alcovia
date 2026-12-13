@@ -3,10 +3,12 @@ import { Op } from 'sequelize';
 
 import type { ClockState } from '@alcovia/shared/api-types.ts';
 import { SETTING_KEYS } from '@alcovia/shared/settings.ts';
+import { STAGE_LABELS, type Stage } from '@alcovia/shared/stages.ts';
 import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
 
 import { clock } from '#core/clock.ts';
-import { ScheduledJob } from '#models/index.ts';
+import { ScheduledJob, Student } from '#models/index.ts';
+import type { ScheduledJobModel } from '#models/ScheduledJob.ts';
 import { setSetting } from '#modules/settings/settings.service.ts';
 
 /**
@@ -17,28 +19,60 @@ import { setSetting } from '#modules/settings/settings.service.ts';
  */
 const IST = 'Asia/Kolkata';
 
-/** The next job still in the future (app time). Jobs already due are the worker's, not a jump target. */
-async function nextJobAt(): Promise<Date | null> {
-  const job = await ScheduledJob.findOne({
+/** The next job still in the future (app time), for any student. Jobs already due are the worker's. */
+async function findNextJob() {
+  return ScheduledJob.findOne({
     where: {
       status: JOB_STATUSES.PENDING,
       run_at: { [Op.gt]: clock.now() },
       // The 5-minute recovery job is always next; it is not interesting to jump to.
       job_type: { [Op.ne]: JOB_TYPES.RECOVER_STUCK_SENDS },
     },
-    order: [['run_at', 'ASC']],
+    include: [{ model: Student, as: 'student', attributes: ['id', 'name'] }],
+    order: [
+      ['run_at', 'ASC'],
+      ['id', 'ASC'],
+    ],
   });
-  return job?.run_at ?? null;
+}
+
+/** What a job will do, in plain words for the clock bar. */
+function describeJob(job: ScheduledJobModel): string {
+  const payload = (job.job_payload ?? {}) as {
+    stage?: Stage;
+    reminderNumber?: number;
+    templateKey?: string;
+    recipientType?: string;
+    attempt?: number;
+  };
+  const to = payload.recipientType ? payload.recipientType.toLowerCase() : 'someone';
+  switch (job.job_type) {
+    case JOB_TYPES.STAGE_REMINDER:
+      return `reminder ${payload.reminderNumber ?? ''} (${payload.stage ? STAGE_LABELS[payload.stage] : 'stage'})`;
+    case JOB_TYPES.SEND_NOTIFICATION:
+      return `message to ${to}: ${payload.templateKey ?? ''}`;
+    case JOB_TYPES.RETRY_NOTIFICATION:
+      return `retry ${payload.attempt ?? ''} of message to ${to}: ${payload.templateKey ?? ''}`;
+    case JOB_TYPES.SEND_PARENT_FORM_LINK:
+      return 'send the parent form link';
+    case JOB_TYPES.SEND_APP_LINK:
+      return 'send the app link';
+    default:
+      return job.job_type.toLowerCase().replaceAll('_', ' ');
+  }
 }
 
 export async function getClockState(): Promise<ClockState> {
   const now = clock.now();
-  const next = await nextJobAt();
+  const next = await findNextJob();
+  const studentName = (next as (ScheduledJobModel & { student?: { name: string } | null }) | null)?.student?.name;
   return {
     offsetSeconds: clock.offsetSeconds(),
     appTimeUtc: now.toISOString(),
     appTimeIst: formatInTimeZone(now, IST, "EEE dd MMM, HH:mm 'IST'"),
-    nextJobAt: next ? next.toISOString() : null,
+    nextJob: next
+      ? { at: next.run_at.toISOString(), studentName: studentName ?? null, description: describeJob(next) }
+      : null,
   };
 }
 
@@ -64,7 +98,7 @@ export function advanceClockToNextMorning(staffId: number) {
 
 /** Jump to just after the next waiting job is due. */
 export async function advanceClockToNextJob(staffId: number) {
-  const next = await nextJobAt();
+  const next = (await findNextJob())?.run_at;
   const now = clock.now();
   if (!next || next <= now) return getClockState();
   return setOffset(clock.offsetSeconds() + (next.getTime() - now.getTime()) / 1000 + 1, staffId);
