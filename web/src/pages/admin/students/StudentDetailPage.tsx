@@ -303,15 +303,20 @@ export default function StudentDetailPage() {
               <p className="text-[13px] text-ink-500">No link yet.</p>
             ) : (
               <div className="space-y-3 text-[13px]">
-                <div className="flex items-center gap-2">
+                {/* Stacked, so it fits a narrow column. Once submitted, the expiry no longer matters. */}
+                <div className="space-y-1.5">
                   {student.parentFormLink.usedAt ? (
-                    <Badge tone="success">Submitted {formatIst(student.parentFormLink.usedAt)}</Badge>
+                    <Badge tone="success">Submitted</Badge>
                   ) : student.parentFormLink.isActive ? (
-                    <Badge tone="success">Active</Badge>
+                    <Badge tone="success">Open</Badge>
                   ) : (
                     <Badge tone="danger">Expired</Badge>
                   )}
-                  <span className="text-ink-500">expires {formatIst(student.parentFormLink.expiresAt)}</span>
+                  <p className="text-[12px] text-ink-500">
+                    {student.parentFormLink.usedAt
+                      ? `Submitted ${formatIst(student.parentFormLink.usedAt)}`
+                      : `${student.parentFormLink.isActive ? 'Expires' : 'Expired'} ${formatIst(student.parentFormLink.expiresAt)}`}
+                  </p>
                 </div>
                 <p className="rounded-lg bg-ink-50 p-2 font-mono text-xs break-all text-ink-600">
                   {student.parentFormLink.url}
