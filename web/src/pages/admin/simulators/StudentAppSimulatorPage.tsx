@@ -14,6 +14,7 @@ import { DarkTextField } from '../../../components/onboard/DarkTextField.tsx';
 import { GoldButton } from '../../../components/onboard/GoldButton.tsx';
 import { StageBadge } from '../../../components/StageBadge.tsx';
 import { OnboardingQuestionScreen } from '../../../components/student-app/OnboardingQuestionScreen.tsx';
+import { StudyLogScreen } from '../../../components/student-app/StudyLogScreen.tsx';
 import { Badge, Card, EmptyState, Highlight, PageHeader } from '../../../components/ui/index.ts';
 
 const DEMO_OTP = '123456';
@@ -196,16 +197,7 @@ export default function StudentAppSimulatorPage() {
                   <span className="text-gold-400 italic">{session.student.name.split(' ')[0]}</span>
                 </h2>
                 {onboarding?.status === 'COMPLETED' ? (
-                  <ul className="space-y-2">
-                    {onboarding.answered.map(item => (
-                      <li key={item.key} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
-                        <p className="text-[10px] text-ink-50/50">{item.text}</p>
-                        <p className="text-[12px] font-medium">
-                          {Array.isArray(item.answer) ? item.answer.join(', ') : item.answer}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
+                  <StudyLogScreen token={session.token} />
                 ) : (
                   <p className="text-[12px] text-ink-50/60">Onboarding questions open after the first login.</p>
                 )}

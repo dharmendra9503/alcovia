@@ -56,7 +56,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `onboarding-questions` | Student side: next question, answer (checked, pruned), finish → ACTIVE. Admin side: versions, one draft at a time, save, publish (blocked by `validateQuestionSet`), audit. Rule engine is pure in `shared/src/question-rules.ts` | 5 ✅ |
 | `admin` | Pipeline (count per stage, waiting over a day, escalated, paused) and Needs attention (open/overdue escalations, failed jobs, unconfirmed messages, failed enrollments), per CRO (6 ✅). Staff actions (`staff-actions.service.ts`): pause / resume, resend, move forward one stage, close, reassign CRO, resolve escalation, retry failed job, confirm an unconfirmed message — each change and its `staff_audit_log` row in one transaction (6 ✅). Settings page (`PUT /api/admin/settings/:key`: zod-checked, audited old → new, applies to the next job) and audit log (6 ✅) | 6 |
 | `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
-| `engagement` | Study logs, sessions, daily checks | 7 |
+| `engagement` | Study logs (app API), daily 7 PM check (`DAILY_ENGAGEMENT_CHECK`), Study habit on the student page; rule is pure in `shared/src/engagement-rules.ts` (7 ✅). Sessions: tables only | 7 |
 | `dev-tools` | Razorpay payment simulator (2 ✅), fast-forward clock and provider failure switches and status simulation (3 ✅), student-app simulator later; test mode only | 2+ |
 
 ## 4. Policy functions — one rule, one place
@@ -199,3 +199,17 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   *earlier question · is / is not / is one of · answer* (dropdowns and tick-boxes from that
   question's options), matched by ALL or ANY. It writes the same rule shape the engine reads;
   `describeRule()` shows it in plain English everywhere.
+
+## 12. Stage 6 — ongoing nudges (study logs)
+
+- **Logging** (`POST /api/student-app/study-logs/today`, ACTIVE students): one `study_logs` row per
+  IST day (UNIQUE student + date), entries per subject; saving again the same day replaces them.
+  Counts as app activity (`last_active_at`).
+- **Daily check** (`DAILY_ENGAGEMENT_CHECK`, 19:00 IST, one job for everyone): for each ACTIVE,
+  not paused student, `missedDaysInARow` (days before they became active don't count) →
+  `decideEngagementAction`: 1 → nudge student, 2 → nudge parent, 3+ and no app activity for 3
+  days → `openEscalation(REPEATED_INACTIVITY)`, 3+ but using the app → nudge student. Nudges are
+  normal send jobs keyed `STUDY_LOG_NUDGE:student:<id>:<date>` (one per student per day). Each
+  run schedules the next day's (key by IST date); worker start-up adds one if none is waiting.
+- Verified with fast-forward: 14 Dec parent / student nudges, 15 Dec, 16 Dec → CRO escalation
+  for the student with no logs and no app activity.
