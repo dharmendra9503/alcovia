@@ -166,3 +166,10 @@ is an item that was removed.
 | A105 | A manual resend follows the same rules as automatic messages: quiet hours, channel order, retries and fallback. A CRO who wants to talk at 10 PM calls instead. | Proposed |
 | A106 | Resolving an escalation does not restart the automatic reminders: the CRO has taken over, and can still resend or move the student on by hand. Closing a student cancels everything still waiting, including CRO alerts. | Proposed |
 | A107 | Every staff action needs a written reason (or a choice, for reassigning) and is recorded with the staff member's name in the audit log. | Proposed |
+
+### Phase 7 · Ongoing nudges (Stage 6 example)
+
+| # | Assumption | Status |
+|---|---|---|
+| A108 | The CRO is alerted after 3 missed days only if the student has also not opened the app for 3 days; a student who still uses the app daily gets another student nudge instead. Days before the student became Active don't count. | Proposed |
+| A109 | v1 builds the study-log example of Stage 6 end to end. Class / mentor session reminders and missed-session alerts are designed (tables `student_sessions`, A43–A45) but not built. | Proposed |

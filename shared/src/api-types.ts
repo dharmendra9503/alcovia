@@ -129,6 +129,8 @@ export interface StudentDetail {
   parentFormLink: { url: string; expiresAt: string; usedAt: string | null; isActive: boolean } | null;
   /** What the student answered in the app (stage 4). */
   onboarding: StudentOnboardingAnswers;
+  /** Stage 6: study logs and streak (null until the student is ACTIVE). */
+  engagement: StudentEngagement | null;
   /** What the parent filled in (fields are not fixed — A17), once submitted. */
   parentForm: { submittedAt: string; answers: Record<string, unknown> } | null;
   stageHistory: Array<{
@@ -475,4 +477,39 @@ export interface AuditEntry {
 /** GET /api/admin/audit-log?staffId=&actionType=&studentId= */
 export interface AuditLogResponse {
   entries: AuditEntry[];
+}
+
+// ── Study logs (modules/engagement, stage 6) ─────────────────────────────────
+
+export interface StudyLogDay {
+  /** IST calendar date */
+  date: string;
+  minutes: number;
+  subjects: string[];
+}
+
+/** GET /api/student-app/study-logs — what the app shows on "Log today's study". */
+export interface StudyLogState {
+  today: string;
+  subjects: Array<{ id: number; name: string }>;
+  todayLog: {
+    entries: Array<{ subjectId: number; subjectName: string; topic: string; minutes: number }>;
+    reflection: string | null;
+  } | null;
+  /** The last 7 days, oldest first (0 minutes = not logged). */
+  recentDays: StudyLogDay[];
+}
+
+/** POST /api/student-app/study-logs/today */
+export interface SaveStudyLogRequest {
+  entries: Array<{ subjectId: number; topic: string; minutes: number }>;
+  reflection?: string | null;
+}
+
+/** Student page (active students): study habit at a glance. */
+export interface StudentEngagement {
+  missedDaysInARow: number;
+  lastLogDate: string | null;
+  /** The last 14 days, oldest first. */
+  recentDays: StudyLogDay[];
 }

@@ -50,6 +50,9 @@ Sign in at http://localhost:5173, then:
   reason and lands in the **Audit log**.
 - **Settings**: reminders per stage, allowed hours, channel order ("WhatsApp first, then email"),
   retries, link expiry, and the master switch — live, no deploy.
+- **Stage 6 (study logs)**: in the student app simulator an Active student logs today's study;
+  at 7 PM IST (fast-forward with the clock bar) students who didn't log get a nudge, the parent
+  after 2 days, the CRO after 3 days with no app activity.
 - **Demo tools → Provider failures**: make WhatsApp / SMS / email fail to watch retries,
   fallback and escalation in the **Message outbox**.
 
