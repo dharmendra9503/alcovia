@@ -4,6 +4,13 @@ export interface NavItem {
   label: string;
   /** Section heading the link sits under. */
   section: 'Onboarding' | 'Demo tools' | 'System';
+  /** Only shown when the server runs in test mode. */
+  testModeOnly?: boolean;
 }
 
-export const NAV_ITEMS: NavItem[] = [{ to: '/admin/system', label: 'System status', section: 'System' }];
+export const NAV_ITEMS: NavItem[] = [
+  { to: '/admin/students', label: 'Students', section: 'Onboarding' },
+  { to: '/admin/trials/new', label: 'Grant trial', section: 'Onboarding' },
+  { to: '/admin/simulators/payment', label: 'Razorpay payment', section: 'Demo tools', testModeOnly: true },
+  { to: '/admin/system', label: 'System status', section: 'System' },
+];

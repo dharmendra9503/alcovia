@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import { useTestMode } from '../../api/useTestMode.ts';
 import { cn } from '../../lib/cn.ts';
 import { NAV_ITEMS, type NavItem } from './navigation.ts';
 
@@ -8,6 +9,7 @@ const SECTIONS: NavItem['section'][] = ['Onboarding', 'Demo tools', 'System'];
 
 /** Admin panel frame: sidebar on the left, page content on the right. */
 export function AppShell({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+  const testMode = useTestMode();
   return (
     <div className="flex min-h-screen">
       <aside className="flex w-60 shrink-0 flex-col border-r border-slate-200 bg-white">
@@ -20,7 +22,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
         </div>
         <nav className="flex-1 space-y-6 px-3 py-5">
           {SECTIONS.map(section => {
-            const items = NAV_ITEMS.filter(item => item.section === section);
+            const items = NAV_ITEMS.filter(item => item.section === section && (testMode || !item.testModeOnly));
             if (items.length === 0) return null;
             return (
               <div key={section}>

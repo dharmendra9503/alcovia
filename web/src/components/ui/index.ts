@@ -9,5 +9,7 @@ export { Card } from './Card.tsx';
 export { DescriptionList } from './DescriptionList.tsx';
 export { EmptyState } from './EmptyState.tsx';
 export { PageHeader } from './PageHeader.tsx';
+export { SelectField } from './SelectField.tsx';
 export { Spinner } from './Spinner.tsx';
+export { Table, Td, Th } from './Table.tsx';
 export { TextField } from './TextField.tsx';
