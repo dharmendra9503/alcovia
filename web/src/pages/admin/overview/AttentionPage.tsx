@@ -1,15 +1,18 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 
-import type { AttentionItem, AttentionResponse } from '@alcovia/shared/api-types.ts';
+import type { ActionResult, AttentionItem, AttentionResponse } from '@alcovia/shared/api-types.ts';
 
 import { api } from '../../../api/client.ts';
 import { usePolling } from '../../../api/usePolling.ts';
 import { useStaffList } from '../../../api/useStaffList.ts';
 import { useUrlFilters } from '../../../api/useUrlFilters.ts';
 import { useAuth } from '../../../auth/AuthProvider.tsx';
+import { ResolveEscalationButton } from '../../../components/ResolveEscalationButton.tsx';
 import {
   Alert,
   Badge,
+  Button,
   Card,
   EmptyState,
   FilterBar,
@@ -27,7 +30,18 @@ export default function AttentionPage() {
   const { staff: me } = useAuth();
   const staffList = useStaffList();
   const { filters, setFilter, clearFilters, queryString, activeCount } = useUrlFilters(FILTER_KEYS);
-  const { data, error } = usePolling(() => api.get<AttentionResponse>(`/admin/attention${queryString}`), 5000);
+  const { data, error, refresh } = usePolling(() => api.get<AttentionResponse>(`/admin/attention${queryString}`), 5000);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  async function act(path: string, body: unknown = {}) {
+    setNotice(null);
+    try {
+      setNotice((await api.post<ActionResult>(path, body)).message);
+      await refresh();
+    } catch (err) {
+      setNotice((err as Error).message);
+    }
+  }
   const cros = staffList.filter(person => person.role === 'CRO');
 
   const sections: Array<{ key: keyof AttentionResponse; title: string; description: string }> = [
@@ -80,6 +94,11 @@ export default function AttentionPage() {
           <Spinner className="size-4" /> Loading…
         </p>
       )}
+      {notice && (
+        <div className="mb-4">
+          <Alert tone="info">{notice}</Alert>
+        </div>
+      )}
       {data && !data.automationEnabled && (
         <div className="mb-6">
           <Alert tone="danger" title="Automation is switched OFF">
@@ -123,7 +142,52 @@ export default function AttentionPage() {
                         <p className="mt-0.5 text-[13px] text-ink-800 first-letter:uppercase">{item.title}</p>
                         {item.detail && <p className="mt-0.5 text-[11px] text-ink-500">{item.detail}</p>}
                       </div>
-                      <span className="shrink-0 text-[11px] whitespace-nowrap text-ink-400">{formatIst(item.at)}</span>
+                      <div className="flex shrink-0 flex-col items-end gap-2">
+                        <span className="text-[11px] whitespace-nowrap text-ink-400">{formatIst(item.at)}</span>
+                        <div className="flex gap-1.5">
+                          {section.key === 'escalations' && (
+                            <ResolveEscalationButton escalationId={item.id} onDone={() => void refresh()} />
+                          )}
+                          {section.key === 'failedJobs' && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => void act(`/admin/jobs/${item.id}/retry`)}
+                            >
+                              Retry
+                            </Button>
+                          )}
+                          {section.key === 'unconfirmedMessages' && (
+                            <>
+                              <Button
+                                size="sm"
+                                variant="secondary"
+                                onClick={() =>
+                                  void act(`/admin/notifications/${item.id}/confirm`, { wasDelivered: true })
+                                }
+                              >
+                                It was delivered
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  void act(`/admin/notifications/${item.id}/confirm`, { wasDelivered: false })
+                                }
+                              >
+                                Not delivered
+                              </Button>
+                            </>
+                          )}
+                          {section.key === 'failedEnrollments' && (
+                            <Link to="/admin/trials/new">
+                              <Button size="sm" variant="secondary">
+                                Grant trial
+                              </Button>
+                            </Link>
+                          )}
+                        </div>
+                      </div>
                     </li>
                   ))}
                 </ul>

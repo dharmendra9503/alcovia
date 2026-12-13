@@ -8,6 +8,7 @@ import { api } from '../../../api/client.ts';
 import { usePolling } from '../../../api/usePolling.ts';
 import { useTestMode } from '../../../api/useTestMode.ts';
 import { NotificationList } from '../../../components/NotificationList.tsx';
+import { ResolveEscalationButton } from '../../../components/ResolveEscalationButton.tsx';
 import { StageBadge } from '../../../components/StageBadge.tsx';
 import { StatusBadge } from '../../../components/StatusBadge.tsx';
 import {
@@ -24,6 +25,7 @@ import {
   Th,
 } from '../../../components/ui/index.ts';
 import { formatIst } from '../../../lib/format.ts';
+import { StudentActions } from './StudentActions.tsx';
 
 const stageName = (stage: string | null) => (stage === null ? 'Start' : isStage(stage) ? STAGE_LABELS[stage] : stage);
 
@@ -72,6 +74,8 @@ export default function StudentDetailPage() {
           description={`Enrolled ${formatIst(student.createdAt)}`}
         />
       </div>
+
+      <StudentActions student={student} onDone={() => void refresh()} />
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="space-y-6 xl:col-span-2">
@@ -177,6 +181,11 @@ export default function StudentDetailPage() {
                     </div>
                     <p className="mt-1 font-medium first-letter:uppercase">{item.reasonLabel}</p>
                     <p className="opacity-70">CRO: {item.assignedCroName ?? 'unassigned'}</p>
+                    {item.status === 'OPEN' && (
+                      <div className="mt-2">
+                        <ResolveEscalationButton escalationId={item.id} tone="dark" onDone={() => void refresh()} />
+                      </div>
+                    )}
                   </li>
                 ))}
               </ul>
