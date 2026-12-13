@@ -2,6 +2,7 @@ import { STAGES, type Stage } from '@alcovia/shared/stages.ts';
 import { JOB_TYPES, RECIPIENT_TYPES, TEMPLATE_KEYS } from '@alcovia/shared/statuses.ts';
 
 import type { JobSpec } from '#modules/scheduler/job-spec.ts';
+import { nextReminderJob } from '#modules/scheduler/reminder-plan.ts';
 
 /**
  * What must happen when a student ENTERS a stage — one place for all stages.
@@ -17,10 +18,12 @@ export interface StageEntryContext {
   now: Date;
   /** Earliest time a CRO may be messaged (quiet hours applied by the caller). */
   croAllowedAt: Date;
+  /** The stage's reminder interval (getReminderPolicy), or null when it has no reminders. */
+  reminderIntervalHours: number | null;
 }
 
 export function buildStageEntryJobs(stage: Stage, context: StageEntryContext): JobSpec[] {
-  const { studentId, now, croAllowedAt } = context;
+  const { studentId, now, croAllowedAt, reminderIntervalHours } = context;
 
   switch (stage) {
     case STAGES.PARENT_FORM_PENDING:
@@ -55,9 +58,14 @@ export function buildStageEntryJobs(stage: Stage, context: StageEntryContext): J
         },
       ];
 
-    // In-app onboarding: the student is already in the app; nudges come from reminders (Phase 3/5).
-    // Active: engagement checks run daily for everyone (Phase 7). Closed: nothing.
+    // In-app onboarding: no message on entry (the student is in the app right now),
+    // so the reminder chain starts from the moment they arrive (A54).
     case STAGES.IN_APP_ONBOARDING:
+      return reminderIntervalHours === null
+        ? []
+        : [nextReminderJob({ studentId, stage, reminderNumber: 1, from: now, intervalHours: reminderIntervalHours })];
+
+    // Active: engagement checks run daily for everyone (Phase 7). Closed: nothing.
     case STAGES.ACTIVE:
     case STAGES.CLOSED:
       return [];

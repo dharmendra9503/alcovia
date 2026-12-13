@@ -62,7 +62,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 
 | Rule | Function | File |
 |---|---|---|
-| Interval, max reminders, recipients per stage | `getReminderPolicy(stage)` | `modules/scheduler/reminder-policy.ts` (Phase 3) |
+| Interval, max reminders, recipients per stage | `getReminderPolicy(stage)` | `modules/scheduler/reminder-policy.ts` ✅ |
 | Which allowed-hours window applies to a person | `getQuietHoursFor(recipient)` | `core/quiet-hours.ts` ✅ |
 | Move a time into a window (pure) | `nextAllowedTime(time, window)` | `core/quiet-hours.ts` ✅ |
 | Channel order for a message | `getChannelOrder(recipientType, messageType)` | `modules/notifications/channel-policy.ts` ✅ |
@@ -85,7 +85,7 @@ validation: `server/src/modules/settings/settings.schemas.ts`.
    form link row → jobs: `SEND_PARENT_FORM_LINK` (now) and `SEND_NOTIFICATION` /
    `CRO_NEW_STUDENT` (CRO's allowed hours). All one transaction (`enrollment.service.ts`).
    Reminder 1 is scheduled by the sender after the first message reaches the parent (A56).
-2. Reminder job → one send job per recipient, each `run_at = nextAllowedTime(now, getQuietHoursFor(recipient))`.
+2. Reminder job → one send job per recipient; each send applies its person's quiet hours when it runs.
 3. Send job → notification row + detail row saved → provider called → status webhooks.
 4. Form submitted → `APP_INSTALL_PENDING` (cancel form reminders, send app link).
 5. First login seen by the server → `IN_APP_ONBOARDING`. Last question → `ACTIVE`.
@@ -139,3 +139,19 @@ Delivery updates (`applyDeliveryStatus`): idempotent by `provider_event_id`, for
 `RECOVER_STUCK_SENDS` runs every 5 minutes: SENDING for 5+ real minutes → ask the
 provider → otherwise `UNCONFIRMED` (Needs attention). Each run schedules the next with the
 key `after:<its job id>`; worker start-up adds one only if none is waiting.
+
+## 9. Stage reminders (modules/scheduler)
+
+- `reminder-plan.ts` (pure, tested): the stage's main recipient (parent in stages 1–2,
+  student in stage 3), the message per stage and person, the escalation reason per stage.
+- The chain: the first message's send to the main recipient schedules `STAGE_REMINDER` #1
+  one interval after its **real send time** (`runAfterSend`). Each reminder fans out to the
+  policy's recipients; its send to the main recipient schedules the next. Stage 3 has no
+  first message, so #1 is scheduled on entry (`buildStageEntryJobs`).
+- Reminder N > `max_reminders` → `openEscalation(<stage reason>)` — one interval after the
+  last reminder (A60) — which cancels the student's waiting `STAGE_REMINDER` jobs (A74).
+  A reminder that finds an open escalation for its stage is skipped.
+- Leaving the stage cancels everything that expected it (`moveStudentToStage`).
+
+Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) → one
+`PARENT_FORM_NOT_SUBMITTED` escalation and CRO alert.

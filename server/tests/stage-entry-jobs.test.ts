@@ -13,7 +13,12 @@ const croAllowedAt = new Date('2026-12-14T02:30:00Z');
 
 describe('buildStageEntryJobs (students/stage-entry-jobs.ts)', () => {
   it('parent form pending: send the form link now and alert the CRO in allowed hours', () => {
-    const jobs = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, { studentId: 7, now, croAllowedAt });
+    const jobs = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, {
+      studentId: 7,
+      now,
+      croAllowedAt,
+      reminderIntervalHours: 4,
+    });
     assert.deepEqual(
       jobs.map(job => [job.jobType, job.dedupeKey, job.runAt.toISOString(), job.expectedStudentStage]),
       [
@@ -29,7 +34,12 @@ describe('buildStageEntryJobs (students/stage-entry-jobs.ts)', () => {
   });
 
   it('app install pending: send the app link', () => {
-    const jobs = buildStageEntryJobs(STAGES.APP_INSTALL_PENDING, { studentId: 7, now, croAllowedAt });
+    const jobs = buildStageEntryJobs(STAGES.APP_INSTALL_PENDING, {
+      studentId: 7,
+      now,
+      croAllowedAt,
+      reminderIntervalHours: 4,
+    });
     assert.deepEqual(
       jobs.map(job => job.jobType),
       [JOB_TYPES.SEND_APP_LINK]
@@ -37,17 +47,40 @@ describe('buildStageEntryJobs (students/stage-entry-jobs.ts)', () => {
   });
 
   it('dedupe keys are stable, so running the entry twice cannot create two jobs', () => {
-    const first = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, { studentId: 7, now, croAllowedAt });
-    const second = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, { studentId: 7, now: new Date(), croAllowedAt });
+    const first = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, {
+      studentId: 7,
+      now,
+      croAllowedAt,
+      reminderIntervalHours: 4,
+    });
+    const second = buildStageEntryJobs(STAGES.PARENT_FORM_PENDING, {
+      studentId: 7,
+      now: new Date(),
+      croAllowedAt,
+      reminderIntervalHours: 4,
+    });
     assert.deepEqual(
       first.map(job => job.dedupeKey),
       second.map(job => job.dedupeKey)
     );
   });
 
-  it('stages without entry messages schedule nothing', () => {
-    for (const stage of [STAGES.IN_APP_ONBOARDING, STAGES.ACTIVE, STAGES.CLOSED]) {
-      assert.deepEqual(buildStageEntryJobs(stage, { studentId: 7, now, croAllowedAt }), []);
+  it('in-app onboarding starts the reminder chain on entry (no first message)', () => {
+    const jobs = buildStageEntryJobs(STAGES.IN_APP_ONBOARDING, {
+      studentId: 7,
+      now,
+      croAllowedAt,
+      reminderIntervalHours: 4,
+    });
+    assert.deepEqual(
+      jobs.map(job => [job.jobType, job.dedupeKey, job.runAt.toISOString()]),
+      [[JOB_TYPES.STAGE_REMINDER, 'STAGE_REMINDER:student:7:IN_APP_ONBOARDING:1', '2026-12-13T21:30:00.000Z']]
+    );
+  });
+
+  it('active and closed schedule nothing', () => {
+    for (const stage of [STAGES.ACTIVE, STAGES.CLOSED]) {
+      assert.deepEqual(buildStageEntryJobs(stage, { studentId: 7, now, croAllowedAt, reminderIntervalHours: 4 }), []);
     }
   });
 });
