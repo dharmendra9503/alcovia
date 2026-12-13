@@ -387,3 +387,45 @@ export interface OutboxFilters {
 export interface StaffListResponse {
   staff: Array<{ id: number; name: string; role: string }>;
 }
+
+// ── Admin overview (modules/admin) ───────────────────────────────────────────
+
+export interface PipelineStage {
+  stage: string;
+  label: string;
+  count: number;
+  /** Still in this stage after more than a day (app time). Not counted for ACTIVE / CLOSED. */
+  waitingOverADay: number;
+  withOpenEscalation: number;
+  paused: number;
+  /** When the longest-waiting student entered this stage. */
+  oldestEnteredAt: string | null;
+}
+
+/** GET /api/admin/pipeline */
+export interface PipelineResponse {
+  stages: PipelineStage[];
+  totals: { students: number; enrolledToday: number; activeToday: number };
+}
+
+export interface AttentionItem {
+  id: number;
+  studentId: number | null;
+  studentName: string | null;
+  croName: string | null;
+  title: string;
+  detail: string | null;
+  at: string;
+  /** Escalations: still open after 24 hours. */
+  isOverdue?: boolean;
+}
+
+/** GET /api/admin/attention — everything waiting for a person. */
+export interface AttentionResponse {
+  automationEnabled: boolean;
+  escalations: AttentionItem[];
+  failedJobs: AttentionItem[];
+  unconfirmedMessages: AttentionItem[];
+  failedEnrollments: AttentionItem[];
+  total: number;
+}

@@ -3,12 +3,16 @@ export interface NavItem {
   to: string;
   label: string;
   /** Section heading the link sits under. */
-  section: 'Onboarding' | 'Demo tools' | 'System';
+  section: 'Overview' | 'Onboarding' | 'Demo tools' | 'System';
+  /** Shows the live "needs attention" count next to the link. */
+  showsAttentionCount?: boolean;
   /** Only shown when the server runs in test mode. */
   testModeOnly?: boolean;
 }
 
 export const NAV_ITEMS: NavItem[] = [
+  { to: '/admin/pipeline', label: 'Pipeline', section: 'Overview' },
+  { to: '/admin/attention', label: 'Needs attention', section: 'Overview', showsAttentionCount: true },
   { to: '/admin/students', label: 'Students', section: 'Onboarding' },
   { to: '/admin/trials/new', label: 'Grant trial', section: 'Onboarding' },
   { to: '/admin/outbox', label: 'Message outbox', section: 'Onboarding' },
