@@ -7,7 +7,7 @@ export function DescriptionList({ items }: { items: Array<{ label: ReactNode; va
       {items.map((item, index) => (
         <div key={index} className="grid grid-cols-3 gap-4 py-2.5 text-sm">
           <dt className="text-slate-500">{item.label}</dt>
-          <dd className="col-span-2 text-slate-900">{item.value}</dd>
+          <dd className="col-span-2 min-w-0 break-words text-slate-900">{item.value}</dd>
         </div>
       ))}
     </dl>

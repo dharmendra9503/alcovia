@@ -22,6 +22,15 @@ npm run dev:web      # http://localhost:5173
 Demo staff login: `admin@alcovia.test` / `Alcovia@123`. Messaging and payments are mocked
 (`NOTIFICATION_PROVIDER_MODE=mock`); test mode adds a fast-forward clock.
 
+## Try it
+
+Sign in at http://localhost:5173, then:
+
+- **Demo tools → Razorpay payment**: sends a signed `payment.captured` webhook through the real
+  handler. Deliver it 2–3 times: one student, the rest "already received".
+- **Grant trial**: the same onboarding, started by staff.
+- **Students → a student**: CRO assigned, form link, stage history and the jobs the worker will run.
+
 ## Assumptions
 
 All assumptions are listed in [ASSUMPTIONS.md](ASSUMPTIONS.md). Architecture and
