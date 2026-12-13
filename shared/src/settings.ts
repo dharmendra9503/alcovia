@@ -1,0 +1,67 @@
+import type { Stage } from './stages.ts';
+import type { Channel, RecipientType } from './statuses.ts';
+
+/**
+ * Admin-editable settings (table `system_settings`, Eraser section 02 / 08).
+ *
+ * Each key is read by exactly ONE policy function on the server (see the
+ * comments). Nothing else reads these settings directly — that is what keeps
+ * live change requests to a one-function change.
+ */
+
+export const SETTING_KEYS = {
+  REMINDER_POLICY: 'reminder_policy', // read by getReminderPolicy(stage)
+  QUIET_HOURS: 'quiet_hours', // read by getQuietHoursFor(recipient)
+  CHANNEL_ORDER: 'channel_order', // read by getChannelOrder(recipientType, messageType)
+  RETRY_DELAYS_MINUTES: 'retry_delays_minutes', // read by the notification sender
+  PARENT_FORM_LINK_EXPIRY_DAYS: 'parent_form_link_expiry_days', // read by parent form links
+  IS_AUTOMATION_ENABLED: 'is_automation_enabled', // read by the worker before every job
+  TEST_CLOCK_OFFSET_SECONDS: 'test_clock_offset_seconds', // read by clock.now() (test mode only)
+} as const;
+export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
+
+export interface StageReminderPolicy {
+  interval_hours: number;
+  max_reminders: number;
+  recipients: RecipientType[];
+}
+
+/** Only waiting stages have reminders. */
+export type ReminderPolicySetting = Partial<Record<Stage, StageReminderPolicy>>;
+
+export interface QuietHoursWindow {
+  /** "HH:mm" in `timezone`, inclusive. */
+  start: string;
+  /** "HH:mm" in `timezone`, exclusive (a message due exactly at `end` is moved). */
+  end: string;
+  /** IANA timezone, e.g. "Asia/Kolkata". */
+  timezone: string;
+}
+
+/** `default` plus optional per-message-type overrides (keyed by template key). */
+export type ChannelOrderSetting = { default: Channel[] } & Record<string, Channel[]>;
+
+export interface SettingValues {
+  reminder_policy: ReminderPolicySetting;
+  quiet_hours: QuietHoursWindow;
+  channel_order: ChannelOrderSetting;
+  retry_delays_minutes: number[];
+  parent_form_link_expiry_days: number;
+  is_automation_enabled: boolean;
+  test_clock_offset_seconds: number;
+}
+
+/** Defaults seeded on first setup (A73, A57, A25, A22, A14). */
+export const DEFAULT_SETTINGS: SettingValues = {
+  reminder_policy: {
+    PARENT_FORM_PENDING: { interval_hours: 4, max_reminders: 3, recipients: ['PARENT', 'CRO'] },
+    APP_INSTALL_PENDING: { interval_hours: 4, max_reminders: 3, recipients: ['PARENT', 'STUDENT', 'CRO'] },
+    IN_APP_ONBOARDING: { interval_hours: 4, max_reminders: 2, recipients: ['STUDENT'] },
+  },
+  quiet_hours: { start: '08:00', end: '20:00', timezone: 'Asia/Kolkata' },
+  channel_order: { default: ['WHATSAPP', 'SMS', 'EMAIL'] },
+  retry_delays_minutes: [1, 5, 15],
+  parent_form_link_expiry_days: 7,
+  is_automation_enabled: true,
+  test_clock_offset_seconds: 0,
+};

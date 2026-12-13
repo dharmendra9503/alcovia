@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+web/dist/
+
+# Environment files (secrets) – only the .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# Private interview notes – never pushed
+INTERVIEW_PREP.md
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.log

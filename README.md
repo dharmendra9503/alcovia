@@ -1,0 +1,28 @@
+# Alcovia — Zero-Touch Student Onboarding & Engagement Engine
+
+Takes a student from payment (or admin trial) to actively using the app with no manual
+chasing: secure parent form link → reminders that respect IST quiet hours → app link →
+adaptive in-app questions, with an admin panel to watch and step in.
+Stack: TypeScript · Node.js (Express, Sequelize) · MySQL · React (Vite).
+
+## Run it
+
+Requires Node ≥ 22.6 and MySQL 8+.
+
+```bash
+npm install
+cp server/.env.example server/.env   # set DB_USER / DB_PASSWORD
+cp web/.env.example web/.env
+npm run db:create && npm run db:migrate && npm run db:seed
+npm run dev:api      # http://localhost:4000/api/health
+npm run dev:worker
+npm run dev:web      # http://localhost:5173
+```
+
+Demo staff login: `admin@alcovia.test` / `Alcovia@123`. Messaging and payments are mocked
+(`NOTIFICATION_PROVIDER_MODE=mock`); test mode adds a fast-forward clock.
+
+## Assumptions
+
+All assumptions are listed in [ASSUMPTIONS.md](ASSUMPTIONS.md). Architecture and
+conventions: [docs/](docs/). Tables: [DATABASE_TABLES.md](DATABASE_TABLES.md).

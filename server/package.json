@@ -1,0 +1,53 @@
+{
+  "name": "@alcovia/server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "API server + job worker for the Alcovia onboarding engine",
+  "type": "module",
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "imports": {
+    "#config/*": "./src/config/*",
+    "#core/*": "./src/core/*",
+    "#database/*": "./src/database/*",
+    "#models/*": "./src/models/*",
+    "#modules/*": "./src/modules/*",
+    "#http/*": "./src/http/*"
+  },
+  "scripts": {
+    "dev:api": "node --watch --experimental-strip-types --disable-warning=ExperimentalWarning src/api.ts",
+    "dev:worker": "node --watch --experimental-strip-types --disable-warning=ExperimentalWarning src/worker.ts",
+    "start:api": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/api.ts",
+    "start:worker": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/worker.ts",
+    "db:create": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/create-database.ts",
+    "db:migrate": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/migrate.ts up",
+    "db:rollback": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/migrate.ts down",
+    "db:status": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/migrate.ts status",
+    "db:seed": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/seed.ts",
+    "db:reset": "node --experimental-strip-types --disable-warning=ExperimentalWarning src/database/migrate.ts reset && npm run db:seed",
+    "test": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test \"tests/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@alcovia/shared": "1.0.0",
+    "cors": "^2.8.5",
+    "date-fns": "^4.1.0",
+    "date-fns-tz": "^3.2.0",
+    "dotenv": "^17.2.3",
+    "express": "^5.1.0",
+    "express-validator": "^7.2.1",
+    "morgan": "^1.10.1",
+    "mysql2": "^3.15.3",
+    "sequelize": "^6.37.7",
+    "umzug": "^3.8.2",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.5",
+    "@types/morgan": "^1.9.10",
+    "@types/node": "^22.19.0",
+    "typescript": "^5.9.3"
+  }
+}
