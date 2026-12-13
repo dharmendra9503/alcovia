@@ -134,7 +134,7 @@ export default function StudentAppSimulatorPage() {
                       setPhone(student.studentPhone ?? '');
                       setSession(null);
                     }}
-                    className="rounded-md border border-ink-900 px-2.5 py-1 text-[11px] font-bold tracking-wide uppercase hover:bg-ink-100"
+                    className="rounded-md border border-ink-900 px-2.5 py-1 text-[12px] font-semibold hover:bg-ink-100"
                   >
                     Use
                   </button>
@@ -189,7 +189,7 @@ export default function StudentAppSimulatorPage() {
               </div>
             ) : (
               <div className="mt-8 flex flex-1 flex-col gap-4 text-ink-50">
-                <p className="eyebrow text-[10px] text-gold-400">
+                <p className="eyebrow text-[11px] text-gold-400">
                   {onboarding?.status === 'COMPLETED' ? 'Onboarding complete' : 'Welcome back'}
                 </p>
                 <h2 className="text-2xl leading-snug font-semibold">

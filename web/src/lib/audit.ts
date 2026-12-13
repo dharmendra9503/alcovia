@@ -1,4 +1,5 @@
 import type { AuditEntry } from '@alcovia/shared/api-types.ts';
+import { describeSettingValue, MESSAGE_TYPE_LABELS, SETTING_LABELS } from '@alcovia/shared/plain-words.ts';
 import { STAGE_LABELS, isStage } from '@alcovia/shared/stages.ts';
 
 /** Plain words for audit action types. */
@@ -37,7 +38,7 @@ export function describeAuditEntry(entry: AuditEntry): string {
     case 'RESOLVE_ESCALATION':
       return `“${d.note}”`;
     case 'UPDATE_SETTING':
-      return `${d.key}: ${short(d.oldValue)} → ${short(d.newValue)}`;
+      return `${SETTING_LABELS[String(d.key)] ?? String(d.key)}: ${describeSettingValue(String(d.key), d.oldValue)} → ${describeSettingValue(String(d.key), d.newValue)}`;
     case 'PUBLISH_QUESTION_SET':
       return `version ${d.version} (${d.questionCount} questions)`;
     case 'REASSIGN_CRO':
@@ -45,9 +46,7 @@ export function describeAuditEntry(entry: AuditEntry): string {
     case 'CONFIRM_MESSAGE':
       return d.wasDelivered ? 'was delivered' : 'was NOT delivered';
     case 'MANUAL_RESEND':
-      return String(d.templateKey ?? '')
-        .toLowerCase()
-        .replaceAll('_', ' ');
+      return MESSAGE_TYPE_LABELS[String(d.templateKey)] ?? 'a message';
     default:
       return short(d);
   }

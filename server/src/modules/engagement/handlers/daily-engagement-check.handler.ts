@@ -78,7 +78,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ now }) => {
   logger.info('engagement.daily_check', { today, students: students.length, ...counts });
   return {
     status: 'done',
-    note: `${students.length} active: ${counts.nudge_student} student nudges, ${counts.nudge_parent} parent nudges, ${counts.escalate} to CRO`,
+    note: `Checked ${students.length} active student(s): ${counts.nudge_student} nudged, ${counts.nudge_parent} parent(s) told, ${counts.escalate} handed to the CRO`,
   };
 };
 

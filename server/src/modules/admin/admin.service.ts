@@ -1,6 +1,7 @@
 import { formatInTimeZone, fromZonedTime } from 'date-fns-tz';
 
 import type { AttentionResponse, PipelineResponse } from '@alcovia/shared/api-types.ts';
+import { CHANNEL_LABELS, describeJob, RECIPIENT_LABELS } from '@alcovia/shared/plain-words.ts';
 import { SETTING_KEYS } from '@alcovia/shared/settings.ts';
 import { STAGE_LABELS, STAGE_LIST, STAGES, isStage } from '@alcovia/shared/stages.ts';
 import { ESCALATION_REASON_LABELS, type EscalationReason } from '@alcovia/shared/statuses.ts';
@@ -87,7 +88,7 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
       studentId: row.student_id,
       studentName: row.student_name,
       croName: row.cro_name,
-      title: `${row.job_type.toLowerCase().replaceAll('_', ' ')} failed`,
+      title: `Did not work: ${lowerFirst(describeJob(row.job_type, parseJson(row.job_payload)))}`,
       detail: row.last_error,
       at: iso(row.updated_at),
     })),
@@ -96,7 +97,7 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
       studentId: row.student_id,
       studentName: row.student_name,
       croName: row.cro_name,
-      title: `${row.channel} to ${row.recipient_type.toLowerCase()} (${row.recipient_address}) — did it go out?`,
+      title: `${CHANNEL_LABELS[row.channel] ?? row.channel} to ${RECIPIENT_LABELS[row.recipient_type] ?? 'someone'} (${row.recipient_address}): did it go out?`,
       detail: row.failure_reason,
       at: iso(row.updated_at),
     })),
@@ -105,7 +106,7 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
       studentId: null,
       studentName: null,
       croName: null,
-      title: `${row.source_name} ${row.source_reference_id} could not start onboarding`,
+      title: `${row.source_name} (${row.source_reference_id}) could not start onboarding`,
       detail: row.processing_error,
       at: iso(row.created_at),
     })),
@@ -117,4 +118,18 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
     response.unconfirmedMessages.length +
     response.failedEnrollments.length;
   return response;
+}
+
+function lowerFirst(text: string): string {
+  return text.charAt(0).toLowerCase() + text.slice(1);
+}
+
+/** Raw SQL returns JSON columns as text. */
+function parseJson(value: Record<string, unknown> | string | null): Record<string, unknown> | null {
+  if (typeof value !== 'string') return value;
+  try {
+    return JSON.parse(value) as Record<string, unknown>;
+  } catch {
+    return null;
+  }
 }

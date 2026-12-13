@@ -62,7 +62,7 @@ export default function AppDownloadPage() {
           {view?.valid && (
             <div className="space-y-6">
               <div>
-                <p className="eyebrow text-[10px] text-gold-400">Step 2 of 2 · The app</p>
+                <p className="eyebrow text-[11px] text-gold-400">Step 2 of 2 · The app</p>
                 <h1 className="mt-2 text-[22px] leading-snug font-semibold text-ink-50">
                   Get the Alcovia app for <span className="text-gold-400 italic">{view.studentName}</span>
                 </h1>

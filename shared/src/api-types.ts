@@ -144,6 +144,8 @@ export interface StudentDetail {
   scheduledJobs: Array<{
     id: number;
     jobType: string;
+    /** What the job does, in plain words (shared/src/plain-words.ts). */
+    description: string;
     status: string;
     runAt: string;
     expectedStudentStage: string | null;

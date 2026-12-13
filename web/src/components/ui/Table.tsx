@@ -15,7 +15,7 @@ export function Table({ head, children }: { head: ReactNode; children: ReactNode
 }
 
 export function Th({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) {
-  return <th className={cn('eyebrow px-5 py-3 text-left text-[10px] text-ink-500', className)} {...rest} />;
+  return <th className={cn('px-5 py-3 text-left text-[12px] font-medium text-ink-500', className)} {...rest} />;
 }
 
 export function Td({ className, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {

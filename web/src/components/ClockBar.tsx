@@ -29,12 +29,12 @@ export function ClockBar() {
   if (!clockState) return null;
   const aheadHours = clockState.offsetSeconds / 3600;
   const button =
-    'rounded-lg border border-white/15 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-ink-50 uppercase transition-colors hover:border-gold-400 hover:text-gold-400 disabled:opacity-50';
+    'rounded-lg border border-white/15 px-2.5 py-1 text-[12px] font-medium text-ink-50 transition-colors hover:border-gold-400 hover:text-gold-400 disabled:opacity-50';
 
   return (
     <div className="sticky top-0 z-10 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-forest-950 bg-forest-800 px-10 py-2.5 text-ink-50">
       <div className="flex items-center gap-2.5">
-        <span className="eyebrow text-[10px] text-gold-400">App time</span>
+        <span className="eyebrow text-[11px] text-gold-400">App time</span>
         <span className="text-[13px] font-semibold">{clockState.appTimeIst}</span>
         <span
           className={cn(

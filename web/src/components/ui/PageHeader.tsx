@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /**
- * Page title block: a small wide-spaced eyebrow, then the title.
+ * Page title block: a small label (eyebrow), then the title.
  * Wrap one word of the title in <Highlight> for the gold accent.
  */
 export function PageHeader({

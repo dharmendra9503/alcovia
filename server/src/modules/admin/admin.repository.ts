@@ -86,11 +86,12 @@ export function listFailedJobs(croId?: number) {
     student_name: string | null;
     cro_name: string | null;
     job_type: string;
+    job_payload: Record<string, unknown> | string | null;
     last_error: string | null;
     updated_at: Date;
   }>(
     `SELECT job.id, job.student_id, student.name AS student_name, cro.name AS cro_name,
-            job.job_type, job.last_error, job.updated_at
+            job.job_type, job.job_payload, job.last_error, job.updated_at
        FROM scheduled_jobs AS job
        LEFT JOIN students AS student ON student.id = job.student_id
        LEFT JOIN staff_users AS cro ON cro.id = student.assigned_cro_id

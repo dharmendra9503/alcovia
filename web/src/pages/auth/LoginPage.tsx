@@ -50,7 +50,7 @@ export default function LoginPage() {
             and a clear list of who needs a human.
           </p>
         </div>
-        <p className="eyebrow text-[10px] text-ink-50/40">Ahead of the curve</p>
+        <p className="eyebrow text-[11px] text-ink-50/40">Ahead of the curve</p>
       </div>
 
       <div className="flex items-center justify-center px-6 py-12">

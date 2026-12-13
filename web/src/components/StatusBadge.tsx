@@ -1,3 +1,5 @@
+import { statusLabel, type StatusKind } from '@alcovia/shared/plain-words.ts';
+
 import { Badge, type BadgeTone } from './ui/index.ts';
 
 /** Job and enrollment statuses share one colour scheme. */
@@ -29,6 +31,7 @@ const TONES: Record<string, BadgeTone> = {
   ARCHIVED: 'neutral',
 };
 
-export function StatusBadge({ status }: { status: string }) {
-  return <Badge tone={TONES[status] ?? 'neutral'}>{status.replaceAll('_', ' ').toLowerCase()}</Badge>;
+/** `kind` picks the words: a PENDING job is "Scheduled", a PENDING message is "Waiting". */
+export function StatusBadge({ status, kind = 'other' }: { status: string; kind?: StatusKind }) {
+  return <Badge tone={TONES[status] ?? 'neutral'}>{statusLabel(status, kind)}</Badge>;
 }

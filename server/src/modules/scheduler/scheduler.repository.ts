@@ -2,6 +2,7 @@ import { QueryTypes, Transaction, UniqueConstraintError } from 'sequelize';
 
 import type { Stage } from '@alcovia/shared/stages.ts';
 import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
+import { stageLabel } from '@alcovia/shared/plain-words.ts';
 
 import sequelize from '#database/index.ts';
 import { sqlUtc } from '#database/sql.ts';
@@ -55,7 +56,7 @@ export async function cancelPendingJobsForStage(
       replacements: {
         cancelled: JOB_STATUSES.CANCELLED,
         pending: JOB_STATUSES.PENDING,
-        reason: `Student left stage ${stage}`,
+        reason: `Not needed any more: the student moved on from “${stageLabel(stage)}”`,
         studentId,
         stage,
       },

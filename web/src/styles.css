@@ -82,7 +82,11 @@
   }
 }
 
-/* Small uppercase label with wide letter spacing, as on alcovia.life ("NEXT EVENT"). */
+/*
+ * Small label above a title or a group ("Overview", "Step 1 of 2").
+ * Sentence case, normal letter spacing: a monospaced font already reads wide,
+ * so all-caps with extra tracking looked spaced out.
+ */
 @utility eyebrow {
-  @apply text-[11px] font-semibold tracking-[0.28em] uppercase;
+  @apply text-[12px] font-medium;
 }

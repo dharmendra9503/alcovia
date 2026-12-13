@@ -74,7 +74,7 @@ export function StudyLogScreen({ token }: { token: string }) {
   return (
     <div className="mt-6 flex flex-1 flex-col gap-4 text-ink-50">
       <div>
-        <p className="eyebrow text-[10px] text-gold-400">Today · {state.today}</p>
+        <p className="eyebrow text-[11px] text-gold-400">Today · {state.today}</p>
         <h2 className="mt-1 text-xl font-semibold">What did you study?</h2>
       </div>
 

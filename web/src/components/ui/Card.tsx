@@ -31,7 +31,9 @@ export function Card({ title, description, actions, tone = 'light', className, c
           )}
         >
           <div>
-            {title && <h2 className={cn('eyebrow', isDark ? 'text-gold-400' : 'text-ink-900')}>{title}</h2>}
+            {title && (
+              <h2 className={cn('text-[14px] font-semibold', isDark ? 'text-gold-400' : 'text-ink-900')}>{title}</h2>
+            )}
             {description && (
               <p className={cn('mt-1 text-xs', isDark ? 'text-cream/70' : 'text-ink-500')}>{description}</p>
             )}

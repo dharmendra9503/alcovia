@@ -104,7 +104,7 @@ export default function ParentFormPage() {
     content = (
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <div>
-          <p className="eyebrow text-[10px] text-gold-400">Step 1 of 2 · Parent form</p>
+          <p className="eyebrow text-[11px] text-gold-400">Step 1 of 2 · Parent form</p>
           <h1 className="mt-2 text-[22px] leading-snug font-semibold text-ink-50">
             Hi {view.parentName?.split(' ')[0]}, let's get{' '}
             <span className="text-gold-400 italic">{view.studentName}</span> started
@@ -181,7 +181,7 @@ export default function ParentFormPage() {
         <div className="mt-6 rounded-2xl border border-white/10 bg-forest-800 p-6 shadow-[0_25px_50px_-12px_rgb(0_0_0/0.4)] sm:p-7">
           {content}
         </div>
-        <p className="eyebrow mt-6 text-center text-[9px] text-ink-50/30">Alcovia · Ahead of the curve</p>
+        <p className="eyebrow mt-6 text-center text-[11px] text-ink-50/30">Alcovia · Ahead of the curve</p>
       </div>
     </div>
   );

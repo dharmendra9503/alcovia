@@ -221,6 +221,7 @@ export function findStudentForDetail(studentId: number) {
       [{ model: StudentStageHistory, as: 'stageHistory' }, 'id', 'ASC'],
       [{ model: EnrollmentEvent, as: 'enrollmentEvents' }, 'id', 'ASC'],
       [{ model: ScheduledJob, as: 'scheduledJobs' }, 'run_at', 'ASC'],
+      [{ model: ScheduledJob, as: 'scheduledJobs' }, 'id', 'ASC'],
     ],
   });
 }
