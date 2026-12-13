@@ -5,7 +5,7 @@ import { badRequest } from '#core/errors.ts';
 
 /**
  * Put after a module's express-validator rules:
- *   router.post('/trials', grantTrialRules, validate, handler)
+ *   router.post('/trials', ...grantTrialRules, validate, handler)
  */
 export const validate: RequestHandler = (req, _res, next) => {
   const result = validationResult(req);

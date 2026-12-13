@@ -22,3 +22,24 @@ export interface HealthResponse {
   appTimeIst: string;
   testMode: boolean;
 }
+
+// ── Staff login (modules/auth) ───────────────────────────────────────────────
+
+/** POST /api/auth/login */
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+/** The logged-in staff member, as the web app sees them. */
+export interface StaffSummary {
+  id: number;
+  name: string;
+  email: string;
+  role: 'ADMIN' | 'CRO' | 'MENTOR';
+}
+
+/** POST /api/auth/login and GET /api/auth/me */
+export interface SessionResponse {
+  staff: StaffSummary;
+}
