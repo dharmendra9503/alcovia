@@ -48,7 +48,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `enrollment` | Razorpay webhook (signature check), grant trial, `enroll()`; payment reconciliation in Phase 3 | 2 ✅ |
 | `students` | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail | 2 ✅ |
 | `parent-form` | Secure links (Phase 2 ✅), form page data and submit (Phase 4) | 2 / 4 |
-| `scheduler` | Create jobs, claim with SKIP LOCKED, job handlers, `getReminderPolicy()` | 3 |
+| `scheduler` | Create jobs, claim with SKIP LOCKED (`claimDueJobs`), `runJob` safety checks and retries, handler registry (Phase 3 ✅); `getReminderPolicy()` | 3 |
 | `notifications` | Send, retry, fallback, status webhooks, providers, `getChannelOrder()` | 3 |
 | `templates` | Fill `{{placeholders}}`, template selection | 3 |
 | `escalations` | CRO tasks | 3 |
@@ -91,3 +91,21 @@ validation: `server/src/modules/settings/settings.schemas.ts`.
 5. First login seen by the server → `IN_APP_ONBOARDING`. Last question → `ACTIVE`.
 
 Each move happens inside `moveStudentToStage()` in one transaction.
+
+## 7. The worker (modules/scheduler)
+
+Each tick (`runDueJobs`):
+
+1. `is_automation_enabled` off → do nothing; jobs wait.
+2. `claimDueJobs` — one short READ COMMITTED transaction:
+   abandoned jobs (RUNNING, lock expired) first, then due jobs (PENDING, `run_at <= clock.now()`),
+   `SELECT … FOR UPDATE OF job SKIP LOCKED`, then mark them RUNNING with a lock.
+   Paused students' jobs are skipped with `NOT EXISTS` (a JOIN would lock every due row —
+   see the comment in `scheduler.repository.ts`). Verified: 3 workers on 40 jobs → 15/15/10, no overlap.
+3. `runJob` — generic checks before any handler: student exists, not closed, still in
+   `expected_student_stage` (else CANCELLED). No handler for a type → put back for 5 minutes.
+4. Handler returns `done` / `skipped` / `rescheduled` (quiet hours; no attempt used).
+   A thrown error → retry after 1, 2, 4 min until `max_attempts`, then FAILED.
+
+`run_at` is app time (moves with fast-forward); `locked_until` is real database time,
+so fast-forwarding never makes a running job look abandoned.

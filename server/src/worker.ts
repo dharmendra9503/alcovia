@@ -7,17 +7,18 @@ import { clock } from '#core/clock.ts';
 import { logger } from '#core/logger.ts';
 import { refreshClock } from '#core/refresh-clock.ts';
 import sequelize from '#database/index.ts';
+import { runDueJobs } from '#modules/scheduler/job-runner.ts';
 
 /**
  * START 2 — the job worker (npm run dev:worker).
  *
- * Every WORKER_POLL_INTERVAL_MS it will:
- *   1. refresh the test clock offset,
- *   2. check the is_automation_enabled master switch,
- *   3. claim due jobs with SELECT … FOR UPDATE SKIP LOCKED,
- *   4. run each job's handler.
- * Steps 2–4 arrive in Phase 2–3 (modules/scheduler). Phase 1 only proves the
- * loop, the database connection and the clock work.
+ * Every WORKER_POLL_INTERVAL_MS it:
+ *   1. refreshes the test clock offset,
+ *   2. checks the is_automation_enabled master switch,
+ *   3. claims due jobs with SELECT … FOR UPDATE SKIP LOCKED,
+ *   4. runs each job's handler (modules/scheduler/job-runner.ts).
+ * When a tick finds a full batch it runs again straight away instead of waiting.
+ * Several workers can run side by side: SKIP LOCKED keeps them off each other's jobs.
  */
 export const WORKER_ID = `${hostname()}:${process.pid}`;
 
@@ -27,23 +28,29 @@ logger.info('worker.started', { workerId: WORKER_ID, pollIntervalMs: config.get(
 let stopping = false;
 let ticks = 0;
 
-async function tick(): Promise<void> {
+async function tick(): Promise<number> {
   await refreshClock();
   ticks += 1;
+  const jobsRun = await runDueJobs(WORKER_ID);
   // Heartbeat every ~30 ticks so the log shows the worker is alive and which time it sees.
   if (ticks % 30 === 1) {
     logger.info('worker.heartbeat', { appTimeUtc: clock.now().toISOString(), offsetSeconds: clock.offsetSeconds() });
   }
+  return jobsRun;
 }
 
 async function loop(): Promise<void> {
   while (!stopping) {
+    let jobsRun = 0;
     try {
-      await tick();
+      jobsRun = await tick();
     } catch (error) {
       logger.error('worker.tick_failed', { message: error instanceof Error ? error.message : String(error) });
     }
-    await new Promise(resolve => setTimeout(resolve, config.get('WORKER_POLL_INTERVAL_MS')));
+    // A full batch means more may be waiting: go again at once. Otherwise sleep.
+    if (jobsRun < config.get('WORKER_BATCH_SIZE')) {
+      await new Promise(resolve => setTimeout(resolve, config.get('WORKER_POLL_INTERVAL_MS')));
+    }
   }
   await sequelize.close();
   logger.info('worker.stopped', { workerId: WORKER_ID });
