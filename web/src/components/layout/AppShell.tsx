@@ -65,8 +65,9 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
       </aside>
       <div className="min-w-0 flex-1">
         {testMode && <ClockBar />}
-        <main className="px-10 pt-6 pb-10">
-          <div className="mx-auto max-w-6xl">{children}</div>
+        <main className="px-6 pt-6 pb-10 xl:px-8">
+          {/* Use the screen: wide monitors get wide pages (capped so lines stay readable). */}
+          <div className="mx-auto max-w-[1600px]">{children}</div>
         </main>
       </div>
     </div>
