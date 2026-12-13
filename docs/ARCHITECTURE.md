@@ -54,7 +54,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `escalations` | CRO tasks | 3 |
 | `onboarding-questions` | Rule engine, next question, answers | 5 |
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
-| `auth` | Simple staff login | 6 |
+| `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 |
 | `engagement` | Study logs, sessions, daily checks | 7 |
 | `dev-tools` | Fast-forward clock, simulators (test mode only) | 2+ |
 

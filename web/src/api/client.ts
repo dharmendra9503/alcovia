@@ -11,6 +11,12 @@ import type { ApiError } from '@alcovia/shared/api-types.ts';
 const BASE_URL = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:4000/api';
 const TIMEOUT_MS = 15_000;
 
+/** Called on any 401 (session expired or logged out elsewhere). Set by AuthProvider. */
+let onUnauthorized: (() => void) | null = null;
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
 export class ApiRequestError extends Error {
   readonly status: number;
   readonly code: string;
@@ -39,6 +45,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiRequestError(0, null, timedOut ? 'The server took too long to answer.' : 'Cannot reach the server.');
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
+  if (response.status === 401 && onUnauthorized) onUnauthorized();
   if (!response.ok) throw new ApiRequestError(response.status, data as ApiError | null);
   return data as T;
 }

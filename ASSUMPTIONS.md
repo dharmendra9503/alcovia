@@ -178,3 +178,9 @@ The brief asks for these to be written down; the final list goes into the README
 | A86 | WhatsApp template details also store `preview_text` (the approved text with numbered slots), so the exact message can be shown in the outbox and history. | Agreed |
 | A87 | Demo staff (1 admin, 2 CROs, 1 mentor) share one demo password, documented in the README; real deployments must change it. | Agreed |
 | A88 | Seeded SMS DLT template IDs and WhatsApp template names are placeholders; in production each must be registered on the DLT portal / approved by Meta. | Agreed |
+
+### Phase 2 · Trigger and first message
+
+| # | Assumption | Status |
+|---|---|---|
+| A89 | Staff log in with email + password and get a signed session token (JWT, HS256, 12 h) in an **httpOnly** cookie, so page scripts cannot read it. The token holds only the staff id; every request re-loads the staff row, so deactivating a user locks them out at once. Wrong email and wrong password give the same message and take the same time. No login rate limiting in v1. | Proposed |
