@@ -142,11 +142,6 @@ export default function OutboxPage() {
         )}
         {data && (
           <>
-            <p className="mb-4 text-[11px] text-ink-500">
-              {data.notifications.length}
-              {data.notifications.length === 200 ? '+' : ''} message{data.notifications.length === 1 ? '' : 's'}
-              {activeCount > 0 ? ' match' : ''}
-            </p>
             <NotificationList
               notifications={data.notifications}
               showStudent
