@@ -1,6 +1,7 @@
 import { Router } from 'express';
 
 import { adminRouter } from '#modules/admin/admin.routes.ts';
+import { settingsAdminRouter } from '#modules/admin/settings-admin.routes.ts';
 import { staffActionsRouter } from '#modules/admin/staff-actions.routes.ts';
 import { authRouter } from '#modules/auth/auth.routes.ts';
 import { devToolsRouter } from '#modules/dev-tools/dev-tools.routes.ts';
@@ -25,6 +26,7 @@ apiRouter.use(enrollmentRouter);
 apiRouter.use(studentsRouter);
 apiRouter.use(adminRouter);
 apiRouter.use(staffActionsRouter);
+apiRouter.use(settingsAdminRouter);
 apiRouter.use(notificationsRouter);
 apiRouter.use(parentFormRouter);
 apiRouter.use(studentAppRouter);

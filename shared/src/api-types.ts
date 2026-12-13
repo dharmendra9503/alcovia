@@ -436,3 +436,43 @@ export interface AttentionResponse {
 export interface ActionResult {
   message: string;
 }
+
+// ── Settings and audit log (admin) ───────────────────────────────────────────
+
+/** The settings staff can change in the admin panel (test-only settings live under Demo tools). */
+export const EDITABLE_SETTING_KEYS = [
+  'reminder_policy',
+  'quiet_hours',
+  'channel_order',
+  'retry_delays_minutes',
+  'parent_form_link_expiry_days',
+  'is_automation_enabled',
+] as const;
+export type EditableSettingKey = (typeof EDITABLE_SETTING_KEYS)[number];
+
+export interface SettingView {
+  key: EditableSettingKey;
+  value: unknown;
+  updatedAt: string | null;
+  updatedBy: string | null;
+}
+
+/** GET /api/admin/settings */
+export interface SettingsResponse {
+  settings: SettingView[];
+}
+
+export interface AuditEntry {
+  id: number;
+  at: string;
+  staffName: string | null;
+  studentId: number | null;
+  studentName: string | null;
+  actionType: string;
+  details: Record<string, unknown>;
+}
+
+/** GET /api/admin/audit-log?staffId=&actionType=&studentId= */
+export interface AuditLogResponse {
+  entries: AuditEntry[];
+}
