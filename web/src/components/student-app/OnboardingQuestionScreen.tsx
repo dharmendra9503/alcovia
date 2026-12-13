@@ -9,7 +9,7 @@ type Answer = string | number | string[];
 
 /**
  * One onboarding question inside the simulated app. Shows exactly what the
- * server sent (the server decides the order — A68) and posts the answer back.
+ * server sent (the server decides the order — A26) and posts the answer back.
  */
 export function OnboardingQuestionScreen({
   state,

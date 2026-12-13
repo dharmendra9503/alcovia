@@ -59,7 +59,7 @@ export function buildStageEntryJobs(stage: Stage, context: StageEntryContext): J
       ];
 
     // In-app onboarding: no message on entry (the student is in the app right now),
-    // so the reminder chain starts from the moment they arrive (A54).
+    // so the reminder chain starts from the moment they arrive (A73).
     case STAGES.IN_APP_ONBOARDING:
       return reminderIntervalHours === null
         ? []

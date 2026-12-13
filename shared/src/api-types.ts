@@ -64,7 +64,7 @@ export interface EnrollmentResult {
 
 /** POST /api/admin/trials */
 export interface GrantTrialRequest {
-  /** Created when the admin opens the form (A12), so a double-click starts onboarding once. */
+  /** Created when the admin opens the form, so a double-click starts onboarding once. */
   trialRequestId: string;
   parentName: string;
   parentPhone: string;
@@ -234,7 +234,7 @@ export interface MockFailuresResponse {
 
 /**
  * Where a form link stands when the parent opens it.
- * EXPIRED: a newer reminder carries a fresh link (A15). USED: already submitted (A16).
+ * EXPIRED: a newer reminder carries a fresh link (A14). USED: already submitted (A14).
  */
 export type ParentFormLinkState = 'OPEN' | 'EXPIRED' | 'USED' | 'NOT_FOUND';
 

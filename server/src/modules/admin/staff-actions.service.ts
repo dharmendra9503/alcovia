@@ -253,7 +253,7 @@ export async function reassignCro(studentId: number, staffId: number, croId: num
 
 // ── Escalations, failed jobs, unconfirmed messages ───────────────────────────
 
-/** Close an escalation with a note on how it was handled (A38). */
+/** Close an escalation with a note on how it was handled (A53). */
 export async function resolveEscalation(escalationId: number, staffId: number, note: string) {
   return sequelize.transaction(async t => {
     const escalation = await CroEscalation.findByPk(escalationId, { lock: t.LOCK.UPDATE, transaction: t });

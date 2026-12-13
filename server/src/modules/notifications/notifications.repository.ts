@@ -165,7 +165,7 @@ export async function markNotificationUnconfirmed(id: number, reason: string) {
   );
 }
 
-/** A65: a number or address that failed for good is not tried again. Only parents have tracked contacts. */
+/** A22: a number or address that failed for good is not tried again. Only parents have tracked contacts. */
 export async function blockParentContact(parentId: number, channel: Channel, transaction: Transaction) {
   if (channel === CHANNELS.EMAIL) {
     await Parent.update({ email_status: EMAIL_STATUSES.BOUNCED }, { where: { id: parentId }, transaction });

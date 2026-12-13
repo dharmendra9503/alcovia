@@ -43,7 +43,7 @@ export async function listEditableSettings(): Promise<SettingView[]> {
 
 /**
  * Validate (zod schema per key — A33), save, and record old → new in the
- * audit log (A35), in one transaction. An invalid value is refused with the
+ * audit log (A34), in one transaction. An invalid value is refused with the
  * reason, and nothing changes.
  */
 export async function updateSetting(key: EditableSettingKey, value: unknown, staffId: number): Promise<SettingView> {

@@ -9,7 +9,7 @@ import { config } from '#config/env.config.ts';
  * leak alone does not expose working links.
  *
  * Link tokens are DERIVED, not random: token = HMAC(LINK_TOKEN_SECRET, "<purpose>:<row id>").
- * Why: every reminder must carry the SAME link until it expires (A15), and the
+ * Why: every reminder must carry the SAME link until it expires (A14), and the
  * sender has to rebuild that link later without the token ever being stored.
  * Anyone with the database but not the secret still cannot build a link;
  * rotating the secret invalidates every link at once.

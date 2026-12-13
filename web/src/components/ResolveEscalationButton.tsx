@@ -5,7 +5,7 @@ import type { ActionResult } from '@alcovia/shared/api-types.ts';
 import { api } from '../api/client.ts';
 import { Alert, Button, Dialog, TextField } from './ui/index.ts';
 
-/** "Resolve" with a note on how it was handled (A38) — saved on the escalation and in the audit log. */
+/** "Resolve" with a note on how it was handled (A53) — saved on the escalation and in the audit log. */
 export function ResolveEscalationButton({
   escalationId,
   onDone,

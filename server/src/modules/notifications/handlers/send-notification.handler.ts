@@ -37,7 +37,7 @@ import type { SendNotificationPayload } from '../send-payload.ts';
  * SEND_NOTIFICATION / RETRY_NOTIFICATION — one message to one person (Eraser 05).
  *
  *  1. quiet hours, checked now (A34): outside 08:00–20:00 IST → come back at the
- *     next allowed time + a 0–30 min spread (A59);
+ *     next allowed time + a 0–30 min spread (A57);
  *  2. pick the channel: order from getChannelOrder(), skipping channels this
  *     person can't get; none left → CRO escalation (ALL_CHANNELS_FAILED);
  *  3. SAVE BEFORE SEND: notification + detail row committed with status SENDING

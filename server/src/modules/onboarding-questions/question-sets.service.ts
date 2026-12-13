@@ -22,7 +22,7 @@ import { findQuestionsOfSet } from './onboarding-questions.repository.ts';
  * from the admin panel"). Versioned, never edited in place (A27):
  *   PUBLISHED  the live set; never changed (students' answers point at its questions)
  *   DRAFT      an editable copy; one at a time
- *   ARCHIVED   an older published set; students who started on it keep it (A28)
+ *   ARCHIVED   an older published set; students who started on it keep it (A27)
  * Publishing checks the draft with the SAME validateQuestionSet the engine relies on.
  */
 
@@ -157,8 +157,8 @@ export async function saveDraft(setId: number, input: SaveQuestionSetRequest): P
 }
 
 /**
- * Publish: blocked while validateQuestionSet finds problems (A30). The old
- * published set becomes ARCHIVED; students already on it keep it (A28); new
+ * Publish: blocked while validateQuestionSet finds problems (A26). The old
+ * published set becomes ARCHIVED; students already on it keep it (A27); new
  * students get this one at first login. Recorded in the staff audit log.
  */
 export async function publishDraft(setId: number, staffId: number): Promise<QuestionSetDetailResponse> {

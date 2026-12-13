@@ -20,7 +20,7 @@ import type { SendNotificationPayload } from './send-payload.ts';
  * The first message of a stage (form link, app link) goes to the person on
  * their phone AND by email (A62), as independent parts that share one
  * groupKey: each part retries and falls back on its own, the CRO is alerted
- * only if NO part reaches anyone (A98), and reminder 1 is scheduled from the
+ * only if NO part reaches anyone (A62), and reminder 1 is scheduled from the
  * first part accepted for the stage's main recipient (A56).
  */
 export async function fanOutFirstMessage(values: {
@@ -46,7 +46,7 @@ export async function fanOutFirstMessage(values: {
     const phone = order.filter(channel => channel !== CHANNELS.EMAIL);
     const email = order.filter(channel => channel === CHANNELS.EMAIL);
     if (phone.length > 0) parts.push({ name: `${who}-phone`, recipientType, templateKey, channels: phone });
-    // Students have no email (A9).
+    // Students have no email (A17).
     if (email.length > 0 && recipientType !== RECIPIENT_TYPES.STUDENT) {
       parts.push({ name: `${who}-email`, recipientType, templateKey, channels: email });
     }

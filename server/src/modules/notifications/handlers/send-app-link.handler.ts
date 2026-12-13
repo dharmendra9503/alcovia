@@ -9,7 +9,7 @@ import { fanOutFirstMessage } from '../first-message.ts';
  * SEND_APP_LINK — Stage 3's first message, sent when the parent form is
  * submitted: the app link to the parent (phone + email) and to the student's
  * phone from the form. The parent is the main recipient: reminders count from
- * the parent's message (A83).
+ * the parent's message (A56).
  */
 export const sendAppLinkHandler: JobHandler = async ({ job, student, now }) => {
   if (!student) return { status: 'skipped', reason: 'No student' };

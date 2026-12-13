@@ -20,7 +20,7 @@ import { claimDueJobs, markJobCancelled, markJobDone, markJobFailed, rescheduleJ
  * Returns how many jobs were run (0 when switched off or nothing is due).
  */
 export async function runDueJobs(workerId: string): Promise<number> {
-  // Master switch (A84 in the design): off = nothing automatic happens, jobs simply wait.
+  // Master switch (A34): off = nothing automatic happens, jobs simply wait.
   if (!(await getSetting(SETTING_KEYS.IS_AUTOMATION_ENABLED))) return 0;
 
   const jobs = await claimDueJobs({

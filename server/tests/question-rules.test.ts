@@ -178,7 +178,7 @@ describe('checkAnswer', () => {
   });
 });
 
-describe('validateQuestionSet (before publishing — A30)', () => {
+describe('validateQuestionSet (before publishing — A26)', () => {
   it('passes the seeded tree', () => {
     assert.deepEqual(validateQuestionSet(tree), []);
   });

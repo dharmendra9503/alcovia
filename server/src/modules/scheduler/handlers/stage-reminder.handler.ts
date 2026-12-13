@@ -16,10 +16,10 @@ import { scheduleJobs } from '../scheduler.repository.ts';
  * STAGE_REMINDER — reminder N for a student still waiting in a stage (Eraser 04).
  *
  * It sends nothing itself: it creates one send job per recipient, and each
- * applies quiet hours for its own person (A83). The send to the stage's main
+ * applies quiet hours for its own person (A56). The send to the stage's main
  * recipient carries "schedule reminder N+1", so the interval counts from the
  * real send time (A56). When N is past max_reminders, the reminders have run
- * out: open a CRO escalation instead (A60, A73) — reminders then stop (A74).
+ * out: open a CRO escalation instead (A73) — reminders then stop (A74).
  */
 export const stageReminderHandler: JobHandler = async ({ job, student, now }) => {
   if (!student) return { status: 'skipped', reason: 'No student' };

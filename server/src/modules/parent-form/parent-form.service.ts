@@ -20,8 +20,8 @@ import {
 /**
  * Parent form links: /onboard/<token> in the web app.
  * - expire after `parent_form_link_expiry_days` (A14, read only here)
- * - every reminder reuses the same link until it expires, then a new one is made (A15)
- * - single use: submitting the form sets used_at (A16, Phase 4)
+ * - every reminder reuses the same link until it expires, then a new one is made (A14)
+ * - single use: submitting the form sets used_at (A14, Phase 4)
  */
 
 export function buildFormLinkUrl(linkId: number): string {
@@ -45,7 +45,7 @@ export async function createFormLink(studentId: number, transaction: Transaction
   return link;
 }
 
-/** The link to put in a message: the current one, or a fresh one if it expired (A15). */
+/** The link to put in a message: the current one, or a fresh one if it expired (A14). */
 export async function getOrCreateActiveFormLink(
   studentId: number,
   transaction: Transaction

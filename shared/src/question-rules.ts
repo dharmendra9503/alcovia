@@ -5,7 +5,7 @@
  *
  * A question shows when its `show_if_rule` is true for the answers so far
  * (null = always). The next question is the FIRST question, in display order,
- * that is visible and not answered yet (A69).
+ * that is visible and not answered yet (A26).
  *
  * Rule format (A26):
  *   { "all": [ { "question": "grade", "op": "in", "value": ["11", "12"] },
@@ -133,7 +133,7 @@ export function checkAnswer(
 }
 
 /**
- * Checks a whole question set before it is published (A30). Returns a list of
+ * Checks a whole question set before it is published (A26). Returns a list of
  * problems in plain words; empty = OK to publish.
  */
 export function validateQuestionSet(questions: QuestionDefinition[]): string[] {

@@ -27,7 +27,7 @@ import {
  * Hands a student to their CRO: a task in the admin panel right away, and a
  * CRO alert message (sent in allowed hours like every message — A61).
  *
- * At most one OPEN escalation per student and reason (A40): the student row is
+ * At most one OPEN escalation per student and reason: the student row is
  * locked so two jobs cannot both create one.
  */
 export async function openEscalation(

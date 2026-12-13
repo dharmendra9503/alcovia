@@ -35,7 +35,7 @@ export async function resolveRecipient(
     return {
       type: recipientType,
       name: parent.name,
-      // A number or address that failed for good is not used again (A65).
+      // A number or address that failed for good is not used again (A22).
       phone: parent.phone_status === PHONE_STATUSES.INVALID ? null : parent.phone,
       email: parent.email_status === EMAIL_STATUSES.BOUNCED ? null : parent.email,
       parentId: parent.id,
@@ -44,7 +44,7 @@ export async function resolveRecipient(
     };
   }
   if (recipientType === RECIPIENT_TYPES.STUDENT) {
-    // Students give a mobile number in the parent form; no student email (A9).
+    // Students give a mobile number in the parent form; no student email (A17).
     return {
       type: recipientType,
       name: student.name,
