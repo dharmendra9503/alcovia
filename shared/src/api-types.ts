@@ -124,6 +124,8 @@ export interface StudentDetail {
   parent: { id: number; name: string; phone: string | null; email: string | null };
   assignedCro: { id: number; name: string; email: string } | null;
   parentFormLink: { url: string; expiresAt: string; usedAt: string | null; isActive: boolean } | null;
+  /** What the student answered in the app (stage 4). */
+  onboarding: StudentOnboardingAnswers;
   /** What the parent filled in (fields are not fixed — A17), once submitted. */
   parentForm: { submittedAt: string; answers: Record<string, unknown> } | null;
   stageHistory: Array<{
@@ -309,4 +311,42 @@ export interface OnboardingState {
 export interface SubmitAnswerRequest {
   questionKey: string;
   value: string | number | string[];
+}
+
+// ── Question sets (admin) ────────────────────────────────────────────────────
+
+export interface QuestionSetSummary {
+  id: number;
+  name: string;
+  versionNumber: number;
+  status: 'DRAFT' | 'PUBLISHED' | 'ARCHIVED';
+  publishedAt: string | null;
+  questionCount: number;
+  /** Students who use this version (it was published when they started). */
+  studentCount: number;
+}
+
+/** GET /api/admin/question-sets */
+export interface QuestionSetListResponse {
+  sets: QuestionSetSummary[];
+}
+
+/** GET /api/admin/question-sets/:id — and the reply to save / publish. */
+export interface QuestionSetDetailResponse {
+  set: QuestionSetSummary;
+  questions: import('./question-rules.ts').QuestionDefinition[];
+  /** From validateQuestionSet — must be empty to publish. */
+  problems: string[];
+}
+
+/** PUT /api/admin/question-sets/:id (drafts only) */
+export interface SaveQuestionSetRequest {
+  name: string;
+  questions: import('./question-rules.ts').QuestionDefinition[];
+}
+
+/** Student page: what the student answered in the app. */
+export interface StudentOnboardingAnswers {
+  questionSetVersion: number | null;
+  answers: Array<{ key: string; text: string; answer: string | number | string[] }>;
 }

@@ -37,7 +37,10 @@ Sign in at http://localhost:5173, then:
 - **Parent form**: open the form link from a student page (or the outbox) — submitting it moves
   the student on and sends the app link.
 - **Demo tools → Student app**: log in with the student's number (demo code `123456`); the
-  first login moves the student to in-app onboarding.
+  first login moves the student to in-app onboarding, then the server asks the adaptive
+  questions one by one — the last answer makes the student Active.
+- **Onboarding questions**: make a draft, add a question with a rule (e.g. show only for class
+  11–12), check it in "Try the flow", publish — new students get the new version.
 - **Demo tools → Provider failures**: make WhatsApp / SMS / email fail to watch retries,
   fallback and escalation in the **Message outbox**.
 

@@ -225,6 +225,24 @@ export default function StudentDetailPage() {
             />
           </Card>
 
+          {student.onboarding.answers.length > 0 && (
+            <Card
+              title="App onboarding answers"
+              description={`Question set v${student.onboarding.questionSetVersion ?? '?'}`}
+            >
+              <ul className="space-y-2.5">
+                {student.onboarding.answers.map(item => (
+                  <li key={item.key}>
+                    <p className="text-[11px] text-ink-500">{item.text}</p>
+                    <p className="text-[13px] font-medium text-ink-900">
+                      {Array.isArray(item.answer) ? item.answer.join(', ') : String(item.answer)}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
           {student.parentForm && (
             <Card title="Parent form" description={`Submitted ${formatIst(student.parentForm.submittedAt)}`}>
               <DescriptionList

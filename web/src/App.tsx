@@ -5,6 +5,8 @@ import { AppShell } from './components/layout/AppShell.tsx';
 import { StaffMenu } from './components/layout/StaffMenu.tsx';
 import { EmptyState } from './components/ui/index.ts';
 import OutboxPage from './pages/admin/OutboxPage.tsx';
+import QuestionSetPage from './pages/admin/questions/QuestionSetPage.tsx';
+import QuestionSetsPage from './pages/admin/questions/QuestionSetsPage.tsx';
 import PaymentSimulatorPage from './pages/admin/simulators/PaymentSimulatorPage.tsx';
 import ProviderFailuresPage from './pages/admin/simulators/ProviderFailuresPage.tsx';
 import GrantTrialPage from './pages/admin/students/GrantTrialPage.tsx';
@@ -44,6 +46,8 @@ export default function App() {
                 <Route path="simulators/providers" element={<ProviderFailuresPage />} />
                 <Route path="simulators/student-app" element={<StudentAppSimulatorPage />} />
                 <Route path="outbox" element={<OutboxPage />} />
+                <Route path="questions" element={<QuestionSetsPage />} />
+                <Route path="questions/:setId" element={<QuestionSetPage />} />
                 <Route path="system" element={<SystemStatusPage />} />
                 <Route path="*" element={<EmptyState title="Page not found" />} />
               </Routes>

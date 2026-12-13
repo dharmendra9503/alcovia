@@ -53,7 +53,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `templates` | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots | 3 ✅ |
 | `escalations` | `openEscalation()`: one OPEN per student and reason, CRO alert job | 3 ✅ |
 | `student-app` | App link (signed, no table), download page tap → `app_downloaded_at`, student login (first login → stage 4), student bearer token | 4 ✅ |
-| `onboarding-questions` | Student side: next question, answer (checked, pruned), finish → ACTIVE; rule engine is pure in `shared/src/question-rules.ts` | 5 ✅ |
+| `onboarding-questions` | Student side: next question, answer (checked, pruned), finish → ACTIVE. Admin side: versions, one draft at a time, save, publish (blocked by `validateQuestionSet`), audit. Rule engine is pure in `shared/src/question-rules.ts` | 5 ✅ |
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
 | `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
 | `engagement` | Study logs, sessions, daily checks | 7 |
@@ -189,3 +189,9 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   `moveStudentToStage(IN_APP_ONBOARDING → ACTIVE)` (cancels the nudges, closes an
   `ONBOARDING_INCOMPLETE` escalation). After that the answers are read-only.
 - **Versions:** the published set is fixed on the student at first login (A28).
+- **Editing (admin):** `POST /api/admin/question-sets/drafts` copies the live set into a draft
+  (one draft at a time); `PUT …/:id` replaces a draft's questions (saving with problems is
+  allowed); `POST …/:id/publish` is refused while `validateQuestionSet` finds problems, then
+  archives the old set and logs `PUBLISH_QUESTION_SET`. Published sets are never edited (A27):
+  students' answers point at their questions. The editor runs the same validation live and has
+  a "try the flow" preview built on `nextQuestion`.
