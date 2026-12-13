@@ -144,10 +144,6 @@ export default function StudentsPage() {
         )}
         {students && students.length > 0 && (
           <>
-            <p className="mb-3 text-[11px] text-ink-500">
-              {students.length} student{students.length === 1 ? '' : 's'}
-              {activeCount > 0 ? ' match' : ''}
-            </p>
             <Table
               head={
                 <tr>
