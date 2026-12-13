@@ -86,9 +86,12 @@ export async function cancelPendingJobsForStage(
  * about real processes, so locked_until uses the database's REAL time — a
  * fast-forward must not make running jobs look abandoned.
  */
-export async function claimDueJobs(
-  values: { workerId: string; limit: number; now: Date; lockMinutes: number }
-): Promise<Array<InstanceType<typeof ScheduledJob>>> {
+export async function claimDueJobs(values: {
+  workerId: string;
+  limit: number;
+  now: Date;
+  lockMinutes: number;
+}): Promise<Array<InstanceType<typeof ScheduledJob>>> {
   // READ COMMITTED: lock only the rows we take, not every row the scan passes (no gap locks).
   return sequelize.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED }, async t => {
     // Two small queries instead of one with OR, so each walks the (status, run_at)
@@ -138,11 +141,23 @@ export async function claimDueJobs(
               updated_at = UTC_TIMESTAMP()
         WHERE id IN (:ids)`,
       {
-        replacements: { running: JOB_STATUSES.RUNNING, lockMinutes: values.lockMinutes, workerId: values.workerId, ids },
+        replacements: {
+          running: JOB_STATUSES.RUNNING,
+          lockMinutes: values.lockMinutes,
+          workerId: values.workerId,
+          ids,
+        },
         transaction: t,
       }
     );
-    return ScheduledJob.findAll({ where: { id: ids }, order: [['run_at', 'ASC'], ['id', 'ASC']], transaction: t });
+    return ScheduledJob.findAll({
+      where: { id: ids },
+      order: [
+        ['run_at', 'ASC'],
+        ['id', 'ASC'],
+      ],
+      transaction: t,
+    });
   });
 }
 

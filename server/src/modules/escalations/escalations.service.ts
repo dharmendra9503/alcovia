@@ -1,0 +1,68 @@
+import type { Transaction } from 'sequelize';
+
+import {
+  ESCALATION_REASON_LABELS,
+  JOB_TYPES,
+  RECIPIENT_TYPES,
+  TEMPLATE_KEYS,
+  type EscalationReason,
+} from '@alcovia/shared/statuses.ts';
+
+import { clock } from '#core/clock.ts';
+import { logger } from '#core/logger.ts';
+import sequelize from '#database/index.ts';
+import type { CroEscalationModel } from '#models/CroEscalation.ts';
+import { scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
+
+import { findOpenEscalation, insertEscalation, lockStudentForEscalation } from './escalations.repository.ts';
+
+/**
+ * Hands a student to their CRO: a task in the admin panel right away, and a
+ * CRO alert message (sent in allowed hours like every message — A61).
+ *
+ * At most one OPEN escalation per student and reason (A40): the student row is
+ * locked so two jobs cannot both create one.
+ */
+export async function openEscalation(
+  values: { studentId: number; reason: EscalationReason; context: Record<string, unknown> },
+  outerTransaction?: Transaction
+): Promise<{ escalation: CroEscalationModel; created: boolean }> {
+  const run = async (t: Transaction) => {
+    const student = await lockStudentForEscalation(values.studentId, t);
+    if (!student) throw new Error(`Student ${values.studentId} not found`);
+
+    const existing = await findOpenEscalation(student.id, values.reason, t);
+    if (existing) return { escalation: existing, created: false };
+
+    const escalation = await insertEscalation(
+      {
+        studentId: student.id,
+        assignedCroId: student.assigned_cro_id,
+        stage: student.current_stage,
+        reason: values.reason,
+        context: values.context,
+      },
+      t
+    );
+    await scheduleJobs(
+      [
+        {
+          jobType: JOB_TYPES.SEND_NOTIFICATION,
+          dedupeKey: `${JOB_TYPES.SEND_NOTIFICATION}:${TEMPLATE_KEYS.CRO_ESCALATION}:escalation:${escalation.id}`,
+          runAt: clock.now(),
+          studentId: student.id,
+          expectedStudentStage: null,
+          payload: {
+            templateKey: TEMPLATE_KEYS.CRO_ESCALATION,
+            recipientType: RECIPIENT_TYPES.CRO,
+            variables: { escalation_reason: ESCALATION_REASON_LABELS[values.reason] },
+          },
+        },
+      ],
+      t
+    );
+    logger.warn('escalation.opened', { escalationId: escalation.id, studentId: student.id, reason: values.reason });
+    return { escalation, created: true };
+  };
+  return outerTransaction ? run(outerTransaction) : sequelize.transaction(run);
+}

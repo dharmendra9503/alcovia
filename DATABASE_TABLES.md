@@ -286,6 +286,7 @@ To keep this file short, these three are explained once here. They mean the same
 | `parent_form_link_expiry_days` | `7` | How long a form link works |
 | `is_automation_enabled` | `true` | Master switch: `false` stops every automatic message |
 | `test_clock_offset_seconds` | `0` | Fast-forward for the demo (test mode only) |
+| `mock_channel_failures` | `{"WHATSAPP": "none", "SMS": "none", "EMAIL": "none"}` | Demo only: make a mock provider fail on purpose (`temporary` or `permanent`) to show retries and fallback |
 
 | Column | Type | Meaning |
 |---|---|---|

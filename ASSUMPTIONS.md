@@ -135,3 +135,10 @@ is an item that was removed.
 | A90 | Parent phones are stored in one format, `+91XXXXXXXXXX`; only Indian mobile numbers (10 digits starting 6–9) are accepted. The parent email is optional (a parent without email still gets WhatsApp/SMS). | Proposed |
 | A91 | The same phone number means the same parent (siblings share one parent row). On a later enrollment we keep the first name and only add an email if we had none. | Proposed |
 | A93 | Only a captured payment (`payment.captured`) starts onboarding. A payment whose details are unusable (e.g. invalid phone) is saved as `FAILED` with the reason for staff to fix; onboarding does not start. | Proposed |
+
+### Phase 3 · Reminder engine
+
+| # | Assumption | Status |
+|---|---|---|
+| A97 | "Not on WhatsApp" does not mean the phone number is wrong: SMS to the same number is still tried, and only an SMS "invalid number" marks the phone invalid. | Proposed |
+| A98 | The first form link goes out as two parts (phone and email). The CRO is alerted only if neither part reaches the parent. | Proposed |

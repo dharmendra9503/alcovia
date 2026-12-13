@@ -49,9 +49,9 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `students` | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail | 2 ✅ |
 | `parent-form` | Secure links (Phase 2 ✅), form page data and submit (Phase 4) | 2 / 4 |
 | `scheduler` | Create jobs, claim with SKIP LOCKED (`claimDueJobs`), `runJob` safety checks and retries, handler registry (Phase 3 ✅); `getReminderPolicy()` | 3 |
-| `notifications` | Send, retry, fallback, status webhooks, providers, `getChannelOrder()` | 3 |
-| `templates` | Fill `{{placeholders}}`, template selection | 3 |
-| `escalations` | CRO tasks | 3 |
+| `notifications` | Send handler (save before send), retry and fallback jobs, delivery status, mock providers, stuck-send recovery, `getChannelOrder()` | 3 ✅ |
+| `templates` | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots | 3 ✅ |
+| `escalations` | `openEscalation()`: one OPEN per student and reason, CRO alert job | 3 ✅ |
 | `onboarding-questions` | Rule engine, next question, answers | 5 |
 | `admin` | Pipeline, needs attention, admin actions, audit log | 6 |
 | `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
@@ -65,7 +65,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | Interval, max reminders, recipients per stage | `getReminderPolicy(stage)` | `modules/scheduler/reminder-policy.ts` (Phase 3) |
 | Which allowed-hours window applies to a person | `getQuietHoursFor(recipient)` | `core/quiet-hours.ts` ✅ |
 | Move a time into a window (pure) | `nextAllowedTime(time, window)` | `core/quiet-hours.ts` ✅ |
-| Channel order for a message | `getChannelOrder(recipientType, messageType)` | `modules/notifications/channel-policy.ts` (Phase 3) |
+| Channel order for a message | `getChannelOrder(recipientType, messageType)` | `modules/notifications/channel-policy.ts` ✅ |
 | Stage list and allowed moves | `STAGES`, `ALLOWED_MOVES`, `canMove()` | `shared/src/stages.ts` ✅ |
 
 Settings each function reads: `shared/src/settings.ts` (`SETTING_KEYS`, defaults);
@@ -109,3 +109,33 @@ Each tick (`runDueJobs`):
 
 `run_at` is app time (moves with fast-forward); `locked_until` is real database time,
 so fast-forwarding never makes a running job look abandoned.
+
+## 8. Sending one message (modules/notifications)
+
+`SEND_NOTIFICATION` job = one message to one person. Its payload
+(`send-payload.ts`) says the template, recipient type and where it is in the chain.
+
+1. **Quiet hours, checked when it runs:** outside the window → `rescheduled` to the next
+   allowed time + 0–30 min spread (`morningSpreadMinutes`).
+2. **Channel:** `getChannelOrder()` from `channelIndex` on, skipping channels the person
+   can't get (no email, invalid number, bounced email, no template for that channel).
+3. **Save before send:** notification row + detail row committed as `SENDING`, with
+   `idempotency_key = <rootKey>|<channel>|try<N>`. A re-run hits the UNIQUE key and reads
+   the saved row instead of sending (verified: re-running sent jobs creates nothing).
+4. **Provider call.** Exception / timeout → `UNCONFIRMED`, never resent.
+5. **Outcome:** accepted → done (mocks also report DELIVERED). Failed →
+   `scheduleNextTryAfterFailure`: temporary + retries left → `RETRY_NOTIFICATION` job
+   after 1, 5, 15 min; permanent or retries used up → `SEND_NOTIFICATION` on the next
+   channel now. A permanent SMS failure marks the parent's phone INVALID, a bounce marks the
+   email BOUNCED (a WhatsApp "not on WhatsApp" does not block the number).
+6. **No channel left** (after a failure, or the person's contacts are blocked) →
+   `openEscalation(ALL_CHANNELS_FAILED)`. Never for CRO alerts (no alert about the alert).
+   The first form link is split into a phone part and an email part (`groupKey`): a part
+   escalates only if it is the last one still trying and no part reached the parent.
+
+Delivery updates (`applyDeliveryStatus`): idempotent by `provider_event_id`, forward only
+(`DELIVERY_STATUS_RANK`), and a late FAILED / BOUNCED falls back like a send-time failure.
+
+`RECOVER_STUCK_SENDS` runs every 5 minutes: SENDING for 5+ real minutes → ask the
+provider → otherwise `UNCONFIRMED` (Needs attention). Each run schedules the next with the
+key `after:<its job id>`; worker start-up adds one only if none is waiting.
