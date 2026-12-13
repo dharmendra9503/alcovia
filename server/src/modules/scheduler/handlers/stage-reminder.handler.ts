@@ -1,5 +1,6 @@
 import { JOB_TYPES, type RecipientType } from '@alcovia/shared/statuses.ts';
 import type { Stage } from '@alcovia/shared/stages.ts';
+import { RECIPIENT_SHORT_LABELS } from '@alcovia/shared/plain-words.ts';
 
 import sequelize from '#database/index.ts';
 import { findOpenEscalation } from '#modules/escalations/escalations.repository.ts';
@@ -25,11 +26,11 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
   if (!student) return { status: 'skipped', reason: 'No student' };
   const { stage, reminderNumber } = job.job_payload as { stage: Stage; reminderNumber: number };
   const policy = await getReminderPolicy(stage);
-  if (!policy) return { status: 'skipped', reason: `No reminder policy for ${stage}` };
+  if (!policy) return { status: 'skipped', reason: 'Skipped: no reminders set for this step' };
 
   const reason = ESCALATION_REASON_FOR_STAGE[stage];
   if (reason && (await sequelize.transaction(t => findOpenEscalation(student.id, reason, t)))) {
-    return { status: 'skipped', reason: 'The CRO has taken over (escalation open)' };
+    return { status: 'skipped', reason: 'Skipped: the CRO has taken over' };
   }
 
   if (reminderNumber > policy.max_reminders) {
@@ -41,7 +42,9 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
     });
     return {
       status: 'done',
-      note: `${policy.max_reminders} reminders sent, no response → escalation ${created ? 'opened' : 'already open'}`,
+      note: created
+        ? `No reply after ${policy.max_reminders} reminders · CRO alerted`
+        : `No reply after ${policy.max_reminders} reminders · CRO already alerted`,
     };
   }
 
@@ -83,5 +86,8 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
       : [];
 
   await sequelize.transaction(t => scheduleJobs([...sends, ...chainFromHere], t));
-  return { status: 'done', note: `Reminder ${reminderNumber}/${policy.max_reminders} → ${sends.length} message(s)` };
+  return {
+    status: 'done',
+    note: `Sending to ${sends.map(send => RECIPIENT_SHORT_LABELS[(send.payload as { recipientType: string }).recipientType]).join(' + ') || 'no one'}`,
+  };
 };

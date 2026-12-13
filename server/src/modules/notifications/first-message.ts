@@ -1,3 +1,4 @@
+import { channelFlow } from '@alcovia/shared/plain-words.ts';
 import type { Stage } from '@alcovia/shared/stages.ts';
 import {
   CHANNELS,
@@ -79,6 +80,11 @@ export async function fanOutFirstMessage(values: {
   );
   return {
     status: 'done',
-    note: `Queued: ${parts.map(part => `${part.name} (${part.channels.join('→')})`).join(', ')}`,
+    note: `Sending to ${parts.map(part => partLabel(part.name, part.channels)).join(' + ')}`,
   };
+}
+
+/** "parent-phone" → "phone (WhatsApp → SMS)"; "parent-email" → "email". */
+function partLabel(name: string, channels: readonly string[]): string {
+  return name.endsWith('-email') ? 'email' : `phone (${channelFlow(channels)})`;
 }

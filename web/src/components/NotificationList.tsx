@@ -5,11 +5,14 @@ import type { NotificationItem } from '@alcovia/shared/api-types.ts';
 
 import { api } from '../api/client.ts';
 import { formatIst } from '../lib/format.ts';
-import { MESSAGE_TYPE_LABELS } from '../lib/labels.ts';
+import {
+  CHANNEL_LABELS,
+  MESSAGE_TYPE_LABELS,
+  PROVIDER_LABELS,
+  RECIPIENT_SHORT_LABELS,
+} from '@alcovia/shared/plain-words.ts';
 import { StatusBadge } from './StatusBadge.tsx';
 import { Badge, EmptyState } from './ui/index.ts';
-
-const CHANNEL_LABELS: Record<string, string> = { WHATSAPP: 'WhatsApp', SMS: 'SMS', EMAIL: 'Email' };
 
 /**
  * Message history: every try on every channel, newest first. Retries show their
@@ -50,9 +53,9 @@ export function NotificationList({
           <li key={item.id} className="px-5 py-3.5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone="forest">{CHANNEL_LABELS[item.channel] ?? item.channel}</Badge>
-              <StatusBadge status={item.deliveryStatus} />
+              <StatusBadge status={item.deliveryStatus} kind="message" />
               <span className="text-[12px] font-medium text-ink-900">
-                {item.recipientType.toLowerCase()} · {item.recipientAddress}
+                {RECIPIENT_SHORT_LABELS[item.recipientType] ?? item.recipientType} · {item.recipientAddress}
               </span>
               {showStudent && (
                 <Link to={`/admin/students/${item.studentId}`} className="text-[12px] text-forest-700 hover:underline">
@@ -66,10 +69,10 @@ export function NotificationList({
             <p className="mt-1.5 text-[12px] leading-relaxed text-ink-600">{item.preview}</p>
             <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink-400">
               <span>{MESSAGE_TYPE_LABELS[item.templateKey] ?? item.templateKey}</span>
-              <span>{item.providerName}</span>
+              <span>via {PROVIDER_LABELS[item.providerName] ?? item.providerName}</span>
               {item.attemptNumber > 1 && <span className="text-gold-700">try {item.attemptNumber}</span>}
               {item.fallbackForNotificationId && (
-                <span className="text-gold-700">fallback after #{item.fallbackForNotificationId}</span>
+                <span className="text-gold-700">sent because message #{item.fallbackForNotificationId} failed</span>
               )}
               <span>#{item.id}</span>
               {canSimulateStatus && accepted && item.deliveryStatus !== 'READ' && (

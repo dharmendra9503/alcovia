@@ -19,7 +19,7 @@ export function FilterBar({
         <button
           type="button"
           onClick={onClear}
-          className="ml-auto rounded-lg px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-maroon-600 uppercase hover:bg-maroon-50"
+          className="ml-auto rounded-lg px-2.5 py-1.5 text-[12px] font-medium text-maroon-600 hover:bg-maroon-50"
         >
           Clear {activeCount} filter{activeCount > 1 ? 's' : ''}
         </button>

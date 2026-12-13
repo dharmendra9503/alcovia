@@ -146,7 +146,7 @@ function AutomationSwitch({ setting, onSaved }: { setting: SettingView; onSaved:
     <Card tone={isOn ? 'light' : 'dark'}>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex-1">
-          <p className={cn('eyebrow text-[10px]', isOn ? 'text-ink-500' : 'text-gold-400')}>Master switch</p>
+          <p className={cn('eyebrow text-[11px]', isOn ? 'text-ink-500' : 'text-gold-400')}>Master switch</p>
           <p className={cn('mt-1 text-lg font-semibold', isOn ? 'text-ink-900' : 'text-ink-50')}>
             Automation is {isOn ? 'ON' : 'OFF'}
           </p>
@@ -271,7 +271,9 @@ function QuietHoursEditor({ setting, onSaved }: { setting: SettingView; onSaved:
           onChange={event => setWindow({ ...window, end: event.target.value })}
         />
       </div>
-      <p className="mt-2 text-[11px] text-ink-400">Time zone: {window.timezone}</p>
+      <p className="mt-2 text-[11px] text-ink-400">
+        Time zone: {window.timezone === 'Asia/Kolkata' ? 'India time (IST)' : window.timezone}
+      </p>
       <SaveRow {...state} setting={setting} onSave={() => void state.save('quiet_hours', window)} />
     </Card>
   );

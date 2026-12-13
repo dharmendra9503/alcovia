@@ -52,7 +52,10 @@ export const recoverStuckSendsHandler: JobHandler = async ({ job, now }) => {
       t
     )
   );
-  return { status: 'done', note: `${stuck.length} stuck send(s) checked` };
+  return {
+    status: 'done',
+    note: stuck.length === 0 ? 'None found' : `${stuck.length} found · marked not confirmed`,
+  };
 };
 
 /**

@@ -2,6 +2,7 @@ import { addMinutes } from 'date-fns';
 import { UniqueConstraintError } from 'sequelize';
 
 import { DELIVERY_STATUSES, ESCALATION_REASONS, RECIPIENT_TYPES } from '@alcovia/shared/statuses.ts';
+import { CHANNEL_LABELS, RECIPIENT_SHORT_LABELS, statusLabel } from '@alcovia/shared/plain-words.ts';
 
 import { formatInTimeZone } from 'date-fns-tz';
 
@@ -51,7 +52,8 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
   const attempt = payload.attempt ?? 1;
 
   const recipient = await resolveRecipient(student, payload.recipientType);
-  if (!recipient) return { status: 'skipped', reason: `No ${payload.recipientType} to send to` };
+  if (!recipient)
+    return { status: 'skipped', reason: `Skipped: no ${RECIPIENT_SHORT_LABELS[payload.recipientType]} to send to` };
 
   // 1. Quiet hours
   const window = await getQuietHoursFor({ recipientType: recipient.type, parentId: recipient.parentId });
@@ -61,7 +63,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     return {
       status: 'rescheduled',
       runAt,
-      reason: `Quiet hours: held until ${formatInTimeZone(runAt, window.timezone, 'dd MMM HH:mm')} ${window.timezone}`,
+      reason: `Waiting till ${formatInTimeZone(runAt, window.timezone, 'h:mm a, d MMM')} (no messages at night)`,
     };
   }
 
@@ -125,7 +127,10 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     });
   } catch (error) {
     await markNotificationUnconfirmed(notification.id, `Provider call failed: ${String(error)}`);
-    return { status: 'done', note: `${channel}: outcome unknown, marked UNCONFIRMED (not resent)` };
+    return {
+      status: 'done',
+      note: `${CHANNEL_LABELS[channel]}: not sure it was sent, so not sent again`,
+    };
   }
 
   // 5. Outcome
@@ -142,7 +147,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
         raw: { mock: true },
       });
     }
-    return { status: 'done', note: `Sent on ${channel} (${provider.name})` };
+    return { status: 'done', note: `Sent on ${CHANNEL_LABELS[channel]}` };
   }
 
   const followUp = await sequelize.transaction(async t => {
@@ -161,21 +166,27 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
       t
     );
   });
-  return { status: 'done', note: `${channel} failed (${result.reason}) → ${followUp}` };
+  return { status: 'done', note: `${CHANNEL_LABELS[channel]} failed (${result.reason}) · ${followUp}` };
 };
 
 /** The job ran before (worker crashed after saving): decide from what was saved, never send blindly. */
 async function handleAlreadySaved(idempotencyKey: string): Promise<JobResult> {
   const existing = await findNotificationByIdempotencyKey(idempotencyKey);
-  if (!existing) return { status: 'done', note: 'Duplicate key but no row found' };
+  if (!existing) return { status: 'done', note: 'Already handled earlier' };
   if (
     existing.delivery_status === DELIVERY_STATUSES.SENDING ||
     existing.delivery_status === DELIVERY_STATUSES.PENDING
   ) {
     await markNotificationUnconfirmed(existing.id, 'Worker stopped mid-send; outcome unknown');
-    return { status: 'done', note: `Notification ${existing.id} outcome unknown → UNCONFIRMED (not resent)` };
+    return {
+      status: 'done',
+      note: 'Not sure it was sent, so not sent again',
+    };
   }
-  return { status: 'done', note: `Notification ${existing.id} already ${existing.delivery_status}` };
+  return {
+    status: 'done',
+    note: `Already done earlier (${statusLabel(existing.delivery_status, 'message').toLowerCase()})`,
+  };
 }
 
 /** No channel left to try for this person. */
@@ -190,10 +201,16 @@ async function noChannelLeft(
   if (payload.groupKey) {
     // A split message (form link: phone + email) escalates only when its LAST part fails.
     if (await wasGroupDelivered(payload.groupKey)) {
-      return { status: 'done', note: `No channel left on ${order.join(', ')}, but another part reached the person` };
+      return {
+        status: 'done',
+        note: 'This channel failed, but the message reached them another way',
+      };
     }
     if (await hasOtherActiveGroupJobs(payload.groupKey, jobId)) {
-      return { status: 'done', note: `No channel left on ${order.join(', ')}; the other part is still trying` };
+      return {
+        status: 'done',
+        note: 'This channel failed; still trying the other way',
+      };
     }
   }
   // A CRO alert that can't be delivered must not create another CRO alert.
@@ -208,7 +225,13 @@ async function noChannelLeft(
         lastNotificationId: payload.fallbackForNotificationId ?? null,
       },
     });
-    return { status: 'done', note: `No channel left → CRO escalation ${created ? 'opened' : 'already open'}` };
+    return {
+      status: 'done',
+      note: created ? 'All channels failed · CRO alerted' : 'All channels failed · CRO already alerted',
+    };
   }
-  return { status: 'skipped', reason: `No usable contact for ${payload.recipientType} on ${order.join(', ')}` };
+  return {
+    status: 'skipped',
+    reason: `Skipped: no working ${order.map(channel => CHANNEL_LABELS[channel]).join(' / ')} for ${RECIPIENT_SHORT_LABELS[payload.recipientType]?.toLowerCase()}`,
+  };
 }

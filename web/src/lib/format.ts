@@ -5,11 +5,15 @@ const istDateTime = new Intl.DateTimeFormat('en-IN', {
   month: 'short',
   hour: '2-digit',
   minute: '2-digit',
+  // Seconds: several jobs and messages often happen in the same minute; this keeps their order readable.
+  second: '2-digit',
   hour12: true,
 });
 
 export function formatIst(iso: string | null | undefined): string {
-  return iso ? `${istDateTime.format(new Date(iso))} IST` : '—';
+  if (!iso) return '—';
+  // en-IN writes "pm"; AM/PM reads better next to the seconds.
+  return `${istDateTime.format(new Date(iso)).replace(/\b(am|pm)\b/, match => match.toUpperCase())} IST`;
 }
 
 /** "in 3 h", "5 min ago" — relative to `now` (pass the app clock when fast-forwarded). */

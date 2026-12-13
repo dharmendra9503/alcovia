@@ -84,7 +84,7 @@ export function StudentActions({ student, onDone }: { student: StudentDetail; on
   return (
     <div className="mb-6 space-y-3">
       <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-white p-3 ring-1 ring-ink-200">
-        <span className="eyebrow mr-1 px-1 text-[10px] text-ink-500">Step in</span>
+        <span className="eyebrow mr-1 px-1 text-[11px] text-ink-500">Step in</span>
         {student.isAutomationPaused ? (
           <Button size="sm" onClick={() => openDialog('resume')}>
             Resume automation

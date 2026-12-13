@@ -220,7 +220,9 @@ export function findStudentForDetail(studentId: number) {
     order: [
       [{ model: StudentStageHistory, as: 'stageHistory' }, 'id', 'ASC'],
       [{ model: EnrollmentEvent, as: 'enrollmentEvents' }, 'id', 'ASC'],
-      [{ model: ScheduledJob, as: 'scheduledJobs' }, 'run_at', 'ASC'],
+      // Newest first: the latest (and upcoming) jobs on top; same time → the one created last on top.
+      [{ model: ScheduledJob, as: 'scheduledJobs' }, 'run_at', 'DESC'],
+      [{ model: ScheduledJob, as: 'scheduledJobs' }, 'id', 'DESC'],
     ],
   });
 }

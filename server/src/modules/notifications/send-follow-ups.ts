@@ -1,3 +1,4 @@
+import { formatInTimeZone } from 'date-fns-tz';
 import type { Transaction } from 'sequelize';
 
 import { SETTING_KEYS } from '@alcovia/shared/settings.ts';
@@ -48,7 +49,7 @@ export async function scheduleNextTryAfterFailure(
       ],
       transaction
     );
-    return `retry ${decision.nextAttempt} on ${channel} at ${decision.runAt.toISOString()}`;
+    return `retrying at ${formatInTimeZone(decision.runAt, 'Asia/Kolkata', 'h:mm:ss a')}`;
   }
 
   await scheduleJobs(
@@ -70,5 +71,5 @@ export async function scheduleNextTryAfterFailure(
     ],
     transaction
   );
-  return `fallback to the next channel after ${channel}`;
+  return 'trying the next channel';
 }

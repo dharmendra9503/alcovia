@@ -59,7 +59,6 @@ export default function SystemStatusPage() {
                   {index + 1}
                 </span>
                 <span className="font-medium text-ink-900">{STAGE_LABELS[stage]}</span>
-                <code>{stage}</code>
               </li>
             ))}
           </ol>

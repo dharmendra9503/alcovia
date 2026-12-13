@@ -42,7 +42,7 @@ export async function runJob(job: ScheduledJobModel): Promise<void> {
     // A crashed worker can leave a job RUNNING; after the lock expires it is claimed again.
     // If that keeps happening, stop instead of looping forever.
     if (job.attempt_count > job.max_attempts) {
-      await markJobFailed(job.id, `Gave up after ${job.max_attempts} attempts`);
+      await markJobFailed(job.id, `Stopped after ${job.max_attempts} tries`);
       logger.error('job.failed', { ...log, reason: 'too many attempts' });
       return;
     }

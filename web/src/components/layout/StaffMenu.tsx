@@ -1,3 +1,4 @@
+import { ROLE_LABELS } from '@alcovia/shared/plain-words.ts';
 import { useAuth } from '../../auth/AuthProvider.tsx';
 
 /** Bottom of the sidebar: who is logged in, and a sign-out link. */
@@ -16,7 +17,7 @@ export function StaffMenu() {
       </span>
       <div className="min-w-0 flex-1 leading-tight">
         <p className="truncate text-[13px] font-medium text-ink-50">{staff.name}</p>
-        <p className="eyebrow mt-0.5 text-[9px] text-cream/60">{staff.role}</p>
+        <p className="eyebrow mt-0.5 text-[11px] text-cream/60">{ROLE_LABELS[staff.role] ?? staff.role}</p>
       </div>
       <button
         type="button"

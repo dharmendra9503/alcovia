@@ -88,15 +88,18 @@ export default function StudentDetailPage() {
             />
           </Card>
 
-          <Card title="Scheduled jobs" description="What the worker will do for this student, and when.">
+          <Card
+            title="Scheduled jobs"
+            description="Everything the system did or will do for this student. Newest first."
+          >
             {student.scheduledJobs.length === 0 ? (
               <EmptyState title="Nothing scheduled" />
             ) : (
               <Table
                 head={
                   <tr>
-                    <Th>Job</Th>
-                    <Th>Runs at</Th>
+                    <Th>What happens</Th>
+                    <Th>When</Th>
                     <Th>Status</Th>
                   </tr>
                 }
@@ -104,13 +107,12 @@ export default function StudentDetailPage() {
                 {student.scheduledJobs.map(job => (
                   <tr key={job.id}>
                     <Td>
-                      <p className="font-medium text-ink-900">{job.jobType}</p>
-                      <p className="font-mono text-xs text-ink-400">{job.dedupeKey}</p>
-                      {job.lastNote && <p className="mt-0.5 text-[11px] text-ink-500">{job.lastNote}</p>}
+                      <p className="font-medium text-ink-900">{job.description}</p>
+                      {job.lastNote && <p className="mt-0.5 text-[12px] text-ink-500">{job.lastNote}</p>}
                     </Td>
                     <Td className="whitespace-nowrap">{formatIst(job.runAt)}</Td>
                     <Td>
-                      <StatusBadge status={job.status} />
+                      <StatusBadge status={job.status} kind="job" />
                     </Td>
                   </tr>
                 ))}
@@ -160,7 +162,7 @@ export default function StudentDetailPage() {
                     <p className="text-xs text-ink-400">{formatIst(event.createdAt)}</p>
                   </Td>
                   <Td>
-                    <StatusBadge status={event.processingStatus} />
+                    <StatusBadge status={event.processingStatus} kind="enrollment" />
                     {event.processingError && <p className="mt-1 text-xs text-ink-500">{event.processingError}</p>}
                   </Td>
                 </tr>

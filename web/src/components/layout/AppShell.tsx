@@ -19,7 +19,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
       <aside className="sticky top-0 flex h-screen w-80 shrink-0 flex-col bg-forest-900 text-ink-50">
         <div className="flex flex-col items-center border-b border-white/10 px-5 pt-6 pb-5">
           <BrandLogo variant="on-dark" className="h-24 w-24" />
-          <p className="eyebrow mt-1 text-[10px] text-gold-400">Onboarding engine</p>
+          <p className="eyebrow mt-1 text-[11px] text-gold-400">Onboarding engine</p>
         </div>
         <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-6">
           {SECTIONS.map(section => {
@@ -27,7 +27,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
             if (items.length === 0) return null;
             return (
               <div key={section}>
-                <p className="eyebrow px-3 text-[10px] text-ink-50/40">{section}</p>
+                <p className="eyebrow px-3 text-[11px] text-ink-50/40">{section}</p>
                 <ul className="mt-2.5 space-y-1">
                   {items.map(item => (
                     <li key={item.to}>

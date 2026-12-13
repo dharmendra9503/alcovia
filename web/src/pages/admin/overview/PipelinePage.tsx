@@ -60,7 +60,7 @@ export default function PipelinePage() {
               { label: 'Became active today', value: data.totals.activeToday },
             ].map(item => (
               <div key={item.label} className="rounded-2xl bg-white p-4 ring-1 ring-ink-200">
-                <p className="eyebrow text-[10px] text-ink-500">{item.label}</p>
+                <p className="eyebrow text-[11px] text-ink-500">{item.label}</p>
                 <p className="mt-1 text-3xl font-semibold text-ink-900">{item.value}</p>
               </div>
             ))}
@@ -82,7 +82,7 @@ export default function PipelinePage() {
                     isActive ? 'bg-forest-900 text-ink-50 ring-forest-900' : 'bg-white ring-ink-200 hover:ring-gold-400'
                   )}
                 >
-                  <p className={cn('eyebrow text-[10px]', isActive ? 'text-gold-400' : 'text-ink-500')}>
+                  <p className={cn('eyebrow text-[11px]', isActive ? 'text-gold-400' : 'text-ink-500')}>
                     {index + 1} · {stage.label}
                   </p>
                   <p className={cn('mt-2 text-4xl font-semibold', isActive ? 'text-gold-400' : 'text-ink-900')}>

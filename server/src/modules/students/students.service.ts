@@ -1,7 +1,8 @@
 import type { Transaction } from 'sequelize';
 
 import type { StudentDetail, StudentListItem } from '@alcovia/shared/api-types.ts';
-import { canMove, STAGE_LABELS, STAGES, type Stage } from '@alcovia/shared/stages.ts';
+import { describeJob } from '@alcovia/shared/plain-words.ts';
+import { canMove, isStage, STAGE_LABELS, STAGES, type Stage } from '@alcovia/shared/stages.ts';
 import { RECIPIENT_TYPES } from '@alcovia/shared/statuses.ts';
 
 import { clock } from '#core/clock.ts';
@@ -225,9 +226,10 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       changedBy: entry.changedBy?.name ?? null,
       createdAt: iso(entry.created_at),
     })),
-    scheduledJobs: loaded.scheduledJobs.map(job => ({
+    scheduledJobs: (await maxRemindersByStage(loaded.scheduledJobs)).map(({ job, maxReminders }) => ({
       id: job.id,
       jobType: job.job_type,
+      description: describeJob(job.job_type, job.job_payload, { maxReminders }),
       status: job.status,
       runAt: iso(job.run_at),
       expectedStudentStage: job.expected_student_stage,
@@ -245,6 +247,24 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       createdAt: iso(event.created_at),
     })),
   };
+}
+
+/** Reminder jobs need their stage's policy to say "reminder 2 of 3" (read once per stage). */
+async function maxRemindersByStage<T extends { job_payload: Record<string, unknown> | null }>(
+  jobs: T[]
+): Promise<Array<{ job: T; maxReminders?: number }>> {
+  const cache = new Map<Stage, number | undefined>();
+  const result: Array<{ job: T; maxReminders?: number }> = [];
+  for (const job of jobs) {
+    const stage = job.job_payload?.stage;
+    if (!isStage(stage)) {
+      result.push({ job });
+      continue;
+    }
+    if (!cache.has(stage)) cache.set(stage, (await getReminderPolicy(stage))?.max_reminders);
+    result.push({ job, maxReminders: cache.get(stage) });
+  }
+  return result;
 }
 
 export async function listActiveStaff() {

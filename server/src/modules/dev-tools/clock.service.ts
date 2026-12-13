@@ -3,7 +3,7 @@ import { Op } from 'sequelize';
 
 import type { ClockState } from '@alcovia/shared/api-types.ts';
 import { SETTING_KEYS } from '@alcovia/shared/settings.ts';
-import { STAGE_LABELS, type Stage } from '@alcovia/shared/stages.ts';
+import { describeJob } from '@alcovia/shared/plain-words.ts';
 import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
 
 import { clock } from '#core/clock.ts';
@@ -36,32 +36,6 @@ async function findNextJob() {
   });
 }
 
-/** What a job will do, in plain words for the clock bar. */
-function describeJob(job: ScheduledJobModel): string {
-  const payload = (job.job_payload ?? {}) as {
-    stage?: Stage;
-    reminderNumber?: number;
-    templateKey?: string;
-    recipientType?: string;
-    attempt?: number;
-  };
-  const to = payload.recipientType ? payload.recipientType.toLowerCase() : 'someone';
-  switch (job.job_type) {
-    case JOB_TYPES.STAGE_REMINDER:
-      return `reminder ${payload.reminderNumber ?? ''} (${payload.stage ? STAGE_LABELS[payload.stage] : 'stage'})`;
-    case JOB_TYPES.SEND_NOTIFICATION:
-      return `message to ${to}: ${payload.templateKey ?? ''}`;
-    case JOB_TYPES.RETRY_NOTIFICATION:
-      return `retry ${payload.attempt ?? ''} of message to ${to}: ${payload.templateKey ?? ''}`;
-    case JOB_TYPES.SEND_PARENT_FORM_LINK:
-      return 'send the parent form link';
-    case JOB_TYPES.SEND_APP_LINK:
-      return 'send the app link';
-    default:
-      return job.job_type.toLowerCase().replaceAll('_', ' ');
-  }
-}
-
 export async function getClockState(): Promise<ClockState> {
   const now = clock.now();
   const next = await findNextJob();
@@ -69,9 +43,13 @@ export async function getClockState(): Promise<ClockState> {
   return {
     offsetSeconds: clock.offsetSeconds(),
     appTimeUtc: now.toISOString(),
-    appTimeIst: formatInTimeZone(now, IST, "EEE dd MMM, HH:mm 'IST'"),
+    appTimeIst: formatInTimeZone(now, IST, "EEE dd MMM, HH:mm:ss 'IST'"),
     nextJob: next
-      ? { at: next.run_at.toISOString(), studentName: studentName ?? null, description: describeJob(next) }
+      ? {
+          at: next.run_at.toISOString(),
+          studentName: studentName ?? null,
+          description: describeJob(next.job_type, next.job_payload),
+        }
       : null,
   };
 }

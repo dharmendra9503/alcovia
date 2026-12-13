@@ -55,7 +55,7 @@ export async function cancelPendingJobsForStage(
       replacements: {
         cancelled: JOB_STATUSES.CANCELLED,
         pending: JOB_STATUSES.PENDING,
-        reason: `Student left stage ${stage}`,
+        reason: 'Not needed: student already past this step',
         studentId,
         stage,
       },
