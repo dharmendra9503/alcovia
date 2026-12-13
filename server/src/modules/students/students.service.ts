@@ -10,6 +10,7 @@ import { getQuietHoursFor, nextAllowedTime } from '#core/quiet-hours.ts';
 import sequelize from '#database/index.ts';
 import type { StudentModel } from '#models/Student.ts';
 import { createFormLink, describeLatestFormLink } from '#modules/parent-form/parent-form.service.ts';
+import { getReminderPolicy } from '#modules/scheduler/reminder-policy.ts';
 import { cancelPendingJobsForStage, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
 import { buildStageEntryJobs } from './stage-entry-jobs.ts';
@@ -81,7 +82,13 @@ async function runStageEntry(studentId: number, stage: Stage, now: Date, t: Tran
   if (stage === STAGES.PARENT_FORM_PENDING) await createFormLink(studentId, t);
 
   const croWindow = await getQuietHoursFor({ recipientType: RECIPIENT_TYPES.CRO });
-  const jobs = buildStageEntryJobs(stage, { studentId, now, croAllowedAt: nextAllowedTime(now, croWindow) });
+  const policy = await getReminderPolicy(stage);
+  const jobs = buildStageEntryJobs(stage, {
+    studentId,
+    now,
+    croAllowedAt: nextAllowedTime(now, croWindow),
+    reminderIntervalHours: policy?.interval_hours ?? null,
+  });
   await scheduleJobs(jobs, t);
 }
 

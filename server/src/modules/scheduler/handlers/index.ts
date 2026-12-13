@@ -5,6 +5,7 @@ import { sendNotificationHandler } from '#modules/notifications/handlers/send-no
 import { sendParentFormLinkHandler } from '#modules/notifications/handlers/send-parent-form-link.handler.ts';
 
 import type { JobHandler } from '../job-handler.ts';
+import { stageReminderHandler } from './stage-reminder.handler.ts';
 
 /**
  * Job type → handler. Adding a job type: add it to JOB_TYPES
@@ -19,4 +20,5 @@ export const JOB_HANDLERS: Partial<Record<JobType, JobHandler>> = {
   // A retry is the same send, one attempt later; its own type makes retries easy to spot.
   [JOB_TYPES.RETRY_NOTIFICATION]: sendNotificationHandler,
   [JOB_TYPES.RECOVER_STUCK_SENDS]: recoverStuckSendsHandler,
+  [JOB_TYPES.STAGE_REMINDER]: stageReminderHandler,
 };

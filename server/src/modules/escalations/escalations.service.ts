@@ -12,7 +12,7 @@ import { clock } from '#core/clock.ts';
 import { logger } from '#core/logger.ts';
 import sequelize from '#database/index.ts';
 import type { CroEscalationModel } from '#models/CroEscalation.ts';
-import { scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
+import { cancelPendingStageReminders, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
 import { findOpenEscalation, insertEscalation, lockStudentForEscalation } from './escalations.repository.ts';
 
@@ -61,6 +61,9 @@ export async function openEscalation(
       ],
       t
     );
+    // A74: once a person has taken over, automatic reminders for this stage stop.
+    const cancelled = await cancelPendingStageReminders(student.id, t);
+    if (cancelled > 0) logger.info('escalation.reminders_stopped', { studentId: student.id, cancelled });
     logger.warn('escalation.opened', { escalationId: escalation.id, studentId: student.id, reason: values.reason });
     return { escalation, created: true };
   };

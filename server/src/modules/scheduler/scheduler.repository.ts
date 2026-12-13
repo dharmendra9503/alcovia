@@ -1,7 +1,7 @@
 import { QueryTypes, Transaction, UniqueConstraintError } from 'sequelize';
 
 import type { Stage } from '@alcovia/shared/stages.ts';
-import { JOB_STATUSES } from '@alcovia/shared/statuses.ts';
+import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
 
 import sequelize from '#database/index.ts';
 import { sqlUtc } from '#database/sql.ts';
@@ -58,6 +58,25 @@ export async function cancelPendingJobsForStage(
         reason: `Student left stage ${stage}`,
         studentId,
         stage,
+      },
+      transaction,
+    }
+  );
+  return (result as { affectedRows?: number }).affectedRows ?? 0;
+}
+
+/** A74: when a CRO takes over, the student's waiting STAGE_REMINDER jobs are cancelled. */
+export async function cancelPendingStageReminders(studentId: number, transaction: Transaction): Promise<number> {
+  const [result] = await sequelize.query(
+    `UPDATE scheduled_jobs
+        SET status = :cancelled, last_error = 'Escalated: the CRO has taken over', updated_at = UTC_TIMESTAMP()
+      WHERE student_id = :studentId AND status = :pending AND job_type = :stageReminder`,
+    {
+      replacements: {
+        cancelled: JOB_STATUSES.CANCELLED,
+        pending: JOB_STATUSES.PENDING,
+        stageReminder: JOB_TYPES.STAGE_REMINDER,
+        studentId,
       },
       transaction,
     }
