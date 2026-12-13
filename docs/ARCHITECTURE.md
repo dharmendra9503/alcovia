@@ -150,7 +150,7 @@ key `after:<its job id>`; worker start-up adds one only if none is waiting.
   policy's recipients; its send to the main recipient schedules the next. Stage 3 has no
   first message, so #1 is scheduled on entry (`buildStageEntryJobs`).
 - Reminder N > `max_reminders` → `openEscalation(<stage reason>)` — one interval after the
-  last reminder (A60) — which cancels the student's waiting `STAGE_REMINDER` jobs (A74).
+  last reminder (A73) — which cancels the student's waiting `STAGE_REMINDER` jobs (A74).
   A reminder that finds an open escalation for its stage is skipped.
 - Leaving the stage cancels everything that expected it (`moveStudentToStage`).
 
@@ -181,14 +181,14 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   `validateQuestionSet`. The server uses them to decide; the admin editor uses the same
   `validateQuestionSet` to check a draft. Unit-tested with the v1 tree.
 - **Next question** = first question in display order whose `show_if_rule` is true and that
-  has no answer (A69). The server decides; the app only shows it (A68).
+  has no answer (A26). The server decides; the app only shows it.
 - **Answer** (`POST /api/student-app/onboarding/answers`, student row locked): only the next
   question or one already answered (going back); the value is checked; answers that a change
   hides are deleted, repeatedly, because one drop can hide another question (A29).
 - **Finish:** no next question → `onboarding_completed_at` and
   `moveStudentToStage(IN_APP_ONBOARDING → ACTIVE)` (cancels the nudges, closes an
   `ONBOARDING_INCOMPLETE` escalation). After that the answers are read-only.
-- **Versions:** the published set is fixed on the student at first login (A28).
+- **Versions:** the published set is fixed on the student at first login (A27).
 - **Editing (admin):** `POST /api/admin/question-sets/drafts` copies the live set into a draft
   (one draft at a time); `PUT …/:id` replaces a draft's questions (saving with problems is
   allowed); `POST …/:id/publish` is refused while `validateQuestionSet` finds problems, then

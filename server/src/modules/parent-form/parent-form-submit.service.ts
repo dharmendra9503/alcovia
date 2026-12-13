@@ -44,7 +44,7 @@ export async function viewParentForm(token: string): Promise<ParentFormView> {
     parentName: link.student.parent.name,
     expiresAt: link.expires_at.toISOString(),
   };
-  // Submitted through this link or any other one (A16: single use; later changes go through the CRO).
+  // Submitted through this link or any other one (A14: single use; later changes go through the CRO).
   if (link.used_at || (await findFormSubmission(link.student_id))) return { state: 'USED', ...base };
   if (link.revoked_at || link.expires_at <= clock.now()) return { state: 'EXPIRED', ...base };
   return { state: 'OPEN', ...base };

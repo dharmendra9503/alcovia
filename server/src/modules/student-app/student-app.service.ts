@@ -79,7 +79,7 @@ export async function loginStudent(phoneInput: string, otp: string): Promise<Stu
         },
         t
       );
-      // A28: the student keeps the question set published right now until they finish.
+      // A27: the student keeps the question set published right now until they finish.
       await assignPublishedQuestionSet(student.id, t);
       return { isFirstLogin: true, stage: STAGES.IN_APP_ONBOARDING };
     }

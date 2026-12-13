@@ -34,7 +34,7 @@ import {
 
 /**
  * Stage 4 — adaptive onboarding in the app (Eraser section 06).
- * The SERVER decides what to ask (A68): the app shows what it gets and the
+ * The SERVER decides what to ask (A26): the app shows what it gets and the
  * server refuses answers to questions that are not currently shown. The rules
  * themselves are the pure functions in shared/src/question-rules.ts.
  */
@@ -42,7 +42,7 @@ import {
 type Question = OnboardingQuestionModel & QuestionDefinition;
 
 /**
- * A28: a student keeps the question set that was published when they started,
+ * A27: a student keeps the question set that was published when they started,
  * even if an admin publishes a new version meanwhile.
  */
 export async function assignPublishedQuestionSet(studentId: number, transaction: Transaction): Promise<void> {

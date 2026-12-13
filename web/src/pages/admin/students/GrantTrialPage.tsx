@@ -9,8 +9,8 @@ import { Alert, Button, Card, Highlight, PageHeader, TextField } from '../../../
 const EMPTY_FORM = { parentName: '', parentPhone: '', parentEmail: '', studentName: '' };
 
 /**
- * Admin grants a trial. The trial request id is created when the form opens
- * (A12): a double-click or a retry sends the same id, so onboarding starts once.
+ * Admin grants a trial. The trial request id is created when the form opens,
+ * so a double-click or a retry sends the same id and onboarding starts once.
  */
 export default function GrantTrialPage() {
   const [trialRequestId, setTrialRequestId] = useState(() => crypto.randomUUID());

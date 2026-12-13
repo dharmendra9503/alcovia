@@ -38,7 +38,7 @@ export function decideAfterSendFailure(values: {
 }
 
 /**
- * A59: messages held overnight would all go at exactly 08:00 and hit the
+ * A57: messages held overnight would all go at exactly 08:00 and hit the
  * providers' rate limits together. Each job gets a 0–30 minute offset, the
  * same every time for the same job (so a re-run lands on the same minute).
  */
