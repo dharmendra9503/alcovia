@@ -39,8 +39,14 @@ Migrations: one file per change, `NNN-short-name.ts`, written as SQL inside
 
 ## Web code
 
-- Styling: **Tailwind CSS** with our own components in `web/src/components/` (no UI kit).
-  To be set up when the real screens are built; `web/src/styles.css` is temporary.
+- Styling: **Tailwind CSS v4** (`@tailwindcss/vite`) with our own components — no UI kit.
+  - Design tokens (brand colours, font) live once in `web/src/styles.css` (`@theme`).
+  - Build pages from `web/src/components/ui/` (`Button`, `Card`, `Badge`, `Alert`,
+    `TextField`, `PageHeader`, `DescriptionList`, `EmptyState`, `Spinner`). Need something
+    new? Add a component there instead of styling it inside a page.
+  - Join conditional classes with `cn()` from `web/src/lib/cn.ts`.
+  - The admin frame is `components/layout/AppShell.tsx`; sidebar links live in
+    `components/layout/navigation.ts`.
 - All server calls go through `web/src/api/client.ts`.
 - Pages in `web/src/pages/<area>/`, shared components in `web/src/components/`.
 - Use labels from `shared` (e.g. `STAGE_LABELS`) instead of repeating text.
