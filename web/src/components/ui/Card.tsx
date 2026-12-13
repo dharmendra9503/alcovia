@@ -7,18 +7,34 @@ interface CardProps {
   description?: ReactNode;
   /** Buttons or links shown on the right of the title. */
   actions?: ReactNode;
+  /** 'dark' = forest green panel, for the one thing on a page that needs attention. */
+  tone?: 'light' | 'dark';
   className?: string;
   children: ReactNode;
 }
 
-export function Card({ title, description, actions, className, children }: CardProps) {
+export function Card({ title, description, actions, tone = 'light', className, children }: CardProps) {
+  const isDark = tone === 'dark';
   return (
-    <section className={cn('rounded-xl bg-white shadow-sm ring-1 ring-slate-200', className)}>
+    <section
+      className={cn(
+        'rounded-2xl',
+        isDark ? 'bg-forest-900 text-ink-50 ring-1 ring-white/10' : 'bg-white ring-1 ring-ink-200',
+        className
+      )}
+    >
       {(title || actions) && (
-        <header className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-4">
+        <header
+          className={cn(
+            'flex items-start justify-between gap-4 border-b px-5 py-4',
+            isDark ? 'border-white/10' : 'border-ink-100'
+          )}
+        >
           <div>
-            {title && <h2 className="text-base font-semibold text-slate-900">{title}</h2>}
-            {description && <p className="mt-0.5 text-sm text-slate-500">{description}</p>}
+            {title && <h2 className={cn('eyebrow', isDark ? 'text-gold-400' : 'text-ink-900')}>{title}</h2>}
+            {description && (
+              <p className={cn('mt-1 text-xs', isDark ? 'text-cream/70' : 'text-ink-500')}>{description}</p>
+            )}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </header>

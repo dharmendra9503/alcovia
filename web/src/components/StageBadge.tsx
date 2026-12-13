@@ -3,9 +3,9 @@ import { STAGE_LABELS, isStage, type Stage } from '@alcovia/shared/stages.ts';
 import { Badge, type BadgeTone } from './ui/index.ts';
 
 const STAGE_TONES: Record<Stage, BadgeTone> = {
-  PARENT_FORM_PENDING: 'warning',
-  APP_INSTALL_PENDING: 'info',
-  IN_APP_ONBOARDING: 'brand',
+  PARENT_FORM_PENDING: 'gold',
+  APP_INSTALL_PENDING: 'forest',
+  IN_APP_ONBOARDING: 'info',
   ACTIVE: 'success',
   CLOSED: 'neutral',
 };

@@ -4,7 +4,7 @@ import type { EnrollmentResult, GrantTrialRequest } from '@alcovia/shared/api-ty
 
 import { ApiRequestError, api } from '../../../api/client.ts';
 import { EnrollmentResultAlert } from '../../../components/EnrollmentResultAlert.tsx';
-import { Alert, Button, Card, PageHeader, TextField } from '../../../components/ui/index.ts';
+import { Alert, Button, Card, Highlight, PageHeader, TextField } from '../../../components/ui/index.ts';
 
 const EMPTY_FORM = { parentName: '', parentPhone: '', parentEmail: '', studentName: '' };
 
@@ -55,7 +55,12 @@ export default function GrantTrialPage() {
   return (
     <>
       <PageHeader
-        title="Grant trial"
+        eyebrow="Onboarding"
+        title={
+          <>
+            Grant a <Highlight>trial</Highlight>
+          </>
+        }
         description="Starts the same onboarding as a payment: form link to the parent, CRO alerted."
       />
       <div className="grid gap-6 lg:grid-cols-3">
@@ -108,10 +113,10 @@ export default function GrantTrialPage() {
             {result && <EnrollmentResultAlert result={result} />}
           </form>
         </Card>
-        <Card title="Duplicate-safe">
-          <p className="text-sm text-slate-600">
-            This form has request id <code className="break-all">{trialRequestId}</code>. Clicking “Grant trial” twice
-            sends the same id, and the database accepts it only once.
+        <Card title="Duplicate-safe" tone="dark">
+          <p className="text-xs leading-relaxed text-cream/85">
+            This form has request id <code className="break-all bg-white/10 text-gold-300">{trialRequestId}</code>.
+            Clicking “Grant trial” twice sends the same id, and the database accepts it only once.
           </p>
         </Card>
       </div>

@@ -7,15 +7,17 @@ type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
 type Size = 'sm' | 'md';
 
 const variants: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white shadow-sm hover:bg-brand-700 focus-visible:outline-brand-600',
-  secondary: 'bg-white text-slate-700 ring-1 ring-inset ring-slate-300 shadow-sm hover:bg-slate-50',
-  danger: 'bg-rose-600 text-white shadow-sm hover:bg-rose-700 focus-visible:outline-rose-600',
-  ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
+  // The alcovia.life call-to-action: gold, thin ink border, soft gold glow.
+  primary:
+    'bg-gold-400 text-forest-900 border border-ink-900 shadow-gold hover:bg-gold-300 focus-visible:outline-gold-500',
+  secondary: 'bg-white text-ink-900 border border-ink-900 hover:bg-ink-100 focus-visible:outline-ink-900',
+  danger: 'bg-maroon-600 text-white border border-maroon-700 hover:bg-maroon-700 focus-visible:outline-maroon-600',
+  ghost: 'text-ink-600 hover:bg-ink-100 hover:text-ink-900',
 };
 
 const sizes: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm gap-1.5',
-  md: 'h-10 px-4 text-sm gap-2',
+  sm: 'h-8 px-3 text-[11px] gap-1.5',
+  md: 'h-10 px-4 text-xs gap-2',
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -40,7 +42,7 @@ export function Button({
       type={type}
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center rounded-lg font-medium transition-colors',
+        'inline-flex items-center justify-center rounded-xl font-bold tracking-[0.06em] uppercase transition-all duration-200 ease-out-expo active:translate-y-px',
         'focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60',
         variants[variant],
         sizes[size],

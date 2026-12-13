@@ -21,6 +21,7 @@ export default function SystemStatusPage() {
   return (
     <>
       <PageHeader
+        eyebrow="System"
         title="System status"
         description="Is everything connected, and what time does the app think it is?"
       />
@@ -32,7 +33,7 @@ export default function SystemStatusPage() {
             </Alert>
           )}
           {!health && !error && (
-            <p className="flex items-center gap-2 text-sm text-slate-500">
+            <p className="flex items-center gap-2 text-sm text-ink-500">
               <Spinner className="size-4" /> Checking…
             </p>
           )}
@@ -54,10 +55,10 @@ export default function SystemStatusPage() {
           <ol className="space-y-2">
             {STAGE_LIST.map((stage, index) => (
               <li key={stage} className="flex items-center gap-3 text-sm">
-                <span className="grid size-6 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">
+                <span className="grid size-6 place-items-center rounded-full bg-forest-900 text-[11px] font-semibold text-gold-400">
                   {index + 1}
                 </span>
-                <span className="font-medium text-slate-900">{STAGE_LABELS[stage]}</span>
+                <span className="font-medium text-ink-900">{STAGE_LABELS[stage]}</span>
                 <code>{stage}</code>
               </li>
             ))}

@@ -11,7 +11,7 @@ export function RequireStaff({ children }: { children: ReactNode }) {
 
   if (staff === undefined) {
     return (
-      <div className="grid min-h-screen place-items-center text-slate-400">
+      <div className="grid min-h-screen place-items-center text-ink-400">
         <Spinner className="size-6" />
       </div>
     );

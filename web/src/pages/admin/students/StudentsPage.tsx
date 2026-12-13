@@ -6,7 +6,18 @@ import { STAGE_LABELS, STAGE_LIST } from '@alcovia/shared/stages.ts';
 
 import { api } from '../../../api/client.ts';
 import { StageBadge } from '../../../components/StageBadge.tsx';
-import { Alert, Button, Card, EmptyState, PageHeader, Spinner, Table, Td, Th } from '../../../components/ui/index.ts';
+import {
+  Alert,
+  Button,
+  Card,
+  EmptyState,
+  Highlight,
+  PageHeader,
+  Spinner,
+  Table,
+  Td,
+  Th,
+} from '../../../components/ui/index.ts';
 import { cn } from '../../../lib/cn.ts';
 import { formatIst } from '../../../lib/format.ts';
 
@@ -31,7 +42,12 @@ export default function StudentsPage() {
   return (
     <>
       <PageHeader
-        title="Students"
+        eyebrow="Onboarding"
+        title={
+          <>
+            Students <Highlight>in motion</Highlight>
+          </>
+        }
         description="Everyone who paid or got a trial, and where they are in onboarding."
         actions={
           <Link to="/admin/trials/new">
@@ -46,10 +62,10 @@ export default function StudentsPage() {
             type="button"
             onClick={() => setSearchParams(filter.value ? { stage: filter.value } : {})}
             className={cn(
-              'rounded-full px-3 py-1 text-sm font-medium transition-colors',
+              'rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-200',
               stage === filter.value
-                ? 'bg-brand-600 text-white'
-                : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50'
+                ? 'bg-forest-900 text-gold-400'
+                : 'bg-white text-ink-600 ring-1 ring-ink-200 hover:bg-ink-50'
             )}
           >
             {filter.label}
@@ -59,7 +75,7 @@ export default function StudentsPage() {
       <Card>
         {error && <Alert tone="danger">{error}</Alert>}
         {!students && !error && (
-          <p className="flex items-center gap-2 py-6 text-sm text-slate-500">
+          <p className="flex items-center gap-2 py-6 text-sm text-ink-500">
             <Spinner className="size-4" /> Loading students…
           </p>
         )}
@@ -81,25 +97,28 @@ export default function StudentsPage() {
             }
           >
             {students.map(student => (
-              <tr key={student.id} className="hover:bg-slate-50/70">
+              <tr key={student.id} className="transition-colors hover:bg-gold-50/50">
                 <Td>
-                  <Link to={`/admin/students/${student.id}`} className="font-medium text-brand-700 hover:underline">
+                  <Link
+                    to={`/admin/students/${student.id}`}
+                    className="font-semibold text-forest-800 decoration-gold-400 decoration-2 underline-offset-4 hover:underline"
+                  >
                     {student.name}
                   </Link>
-                  <p className="text-xs text-slate-400">#{student.id}</p>
+                  <p className="text-xs text-ink-400">#{student.id}</p>
                 </Td>
                 <Td>
                   <StageBadge stage={student.currentStage} />
-                  <p className="mt-1 text-xs text-slate-400">since {formatIst(student.currentStageEnteredAt)}</p>
+                  <p className="mt-1 text-xs text-ink-400">since {formatIst(student.currentStageEnteredAt)}</p>
                 </Td>
                 <Td>
                   {student.parentName}
-                  <p className="text-xs text-slate-400">{student.parentPhone}</p>
+                  <p className="text-xs text-ink-400">{student.parentPhone}</p>
                 </Td>
-                <Td>{student.assignedCroName ?? <span className="text-slate-400">Unassigned</span>}</Td>
+                <Td>{student.assignedCroName ?? <span className="text-ink-400">Unassigned</span>}</Td>
                 <Td>
                   {student.enrolledVia ?? '—'}
-                  <p className="text-xs text-slate-400">{formatIst(student.createdAt)}</p>
+                  <p className="text-xs text-ink-400">{formatIst(student.createdAt)}</p>
                 </Td>
               </tr>
             ))}
