@@ -213,3 +213,14 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   run schedules the next day's (key by IST date); worker start-up adds one if none is waiting.
 - Verified with fast-forward: 14 Dec parent / student nudges, 15 Dec, 16 Dec → CRO escalation
   for the student with no logs and no app activity.
+
+## 13. End-to-end test
+
+`npm run test:e2e` (`server/e2e/full-journey.e2e.ts`) creates a fresh `alcovia_e2e` database,
+migrates, seeds, starts the real Express app on a random port and drives the real worker code
+(`runDueJobs`) while moving time with the same clock offset as the demo. It refuses to run against
+a database whose name does not end in `_e2e`. Covered: duplicate payment; form link on WhatsApp +
+email and CRO alert; reminder 1 four hours after the real send; form submit (and double submit);
+app link to parent and student; download tap; first login; adaptive questions to ACTIVE; study log;
+7 PM nudge; three reminders held out of quiet hours then a CRO escalation; WhatsApp → SMS fallback;
+pipeline, needs attention and an audited staff action.
