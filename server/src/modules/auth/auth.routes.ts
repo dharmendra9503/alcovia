@@ -13,12 +13,14 @@ export const authRouter = Router();
 
 /**
  * httpOnly: page scripts cannot read the token (protects against XSS theft).
- * SameSite: 'lax' locally (web and API are both on localhost); in production the
- * web app and API may be on different sites, so 'none' + Secure (HTTPS only).
+ * Secure in production (HTTPS only). SameSite from COOKIE_SAME_SITE: 'lax' when
+ * the web app is served from the same site as the API (local, or SERVE_WEB_APP);
+ * 'none' only if the web app lives on another domain.
  */
 function sessionCookieOptions(): CookieOptions {
   const isProduction = config.get('NODE_ENV') === 'production';
-  return { httpOnly: true, secure: isProduction, sameSite: isProduction ? 'none' : 'lax', path: '/' };
+  const sameSite = config.get('COOKIE_SAME_SITE');
+  return { httpOnly: true, secure: isProduction || sameSite === 'none', sameSite, path: '/' };
 }
 
 /** POST /api/auth/login */
