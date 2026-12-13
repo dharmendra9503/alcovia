@@ -1,0 +1,14 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "buildCommand": "npm ci --include=dev && VITE_API_BASE_URL=/api npm run build -w web"
+  },
+  "deploy": {
+    "preDeployCommand": ["npm run db:migrate -w server && npm run db:seed -w server"],
+    "startCommand": "npm run start:api -w server",
+    "healthcheckPath": "/api/health",
+    "healthcheckTimeout": 120,
+    "restartPolicyType": "ON_FAILURE",
+    "restartPolicyMaxRetries": 5
+  }
+}

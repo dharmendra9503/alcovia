@@ -31,6 +31,14 @@ const _config = {
   PORT: +(process.env.PORT || 4000),
   NODE_ENV: process.env.NODE_ENV || 'development',
   TEST_MODE: bool(process.env.TEST_MODE, false),
+  // A public demo (e.g. the take-home on Railway): production settings, but the demo tools
+  // (simulators, fast-forward clock) stay on. Never set this for real students.
+  DEMO_DEPLOYMENT: bool(process.env.DEMO_DEPLOYMENT, false),
+  // Serve the built web app (web/dist) from this API, so the panel, the parent form and the
+  // API share one address (no cross-site cookies, no CORS).
+  SERVE_WEB_APP: bool(process.env.SERVE_WEB_APP, false),
+  // 'lax' when the web app is on the same site as the API; 'none' if it is on another domain.
+  COOKIE_SAME_SITE: (process.env.COOKIE_SAME_SITE || 'lax') as 'lax' | 'none' | 'strict',
 
   WEB_BASE_URL: process.env.WEB_BASE_URL || 'http://localhost:5173',
   // Where the Android APK is downloaded from (S3 / CDN in production). Demo: a page in the web app.
@@ -89,7 +97,9 @@ const _config = {
  */
 if (_config.NODE_ENV === 'production') {
   const problems: string[] = [];
-  if (_config.TEST_MODE) problems.push('TEST_MODE must be false');
+  if (_config.TEST_MODE && !_config.DEMO_DEPLOYMENT) {
+    problems.push('TEST_MODE must be false (or set DEMO_DEPLOYMENT=true for a public demo)');
+  }
   if ((_config.ACCESS_TOKEN_SECRET || '').length < 32)
     problems.push('ACCESS_TOKEN_SECRET must be at least 32 characters');
   if ((_config.LINK_TOKEN_SECRET || '').length < 32) problems.push('LINK_TOKEN_SECRET must be at least 32 characters');

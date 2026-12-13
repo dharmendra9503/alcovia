@@ -115,4 +115,5 @@ npm run test:e2e     # the whole journey above on a fresh database, in ~3 second
 | [ASSUMPTIONS.md](ASSUMPTIONS.md)             | Every decision made where the brief is unclear                     |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | How it works inside: worker, sending, reminders, questions, nudges |
 | [DATABASE_TABLES.md](DATABASE_TABLES.md)     | Every table in plain words                                         |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)     | Putting the demo online (Railway: MySQL, App, Worker)              |
 | [AGENTS.md](AGENTS.md)                       | Rules for anyone (or any AI agent) changing the code               |
