@@ -8,6 +8,7 @@ import { logger } from '#core/logger.ts';
 import { normalizeIndianMobile } from '#core/phone.ts';
 import { isValidLinkToken } from '#core/token.ts';
 import sequelize from '#database/index.ts';
+import { assignPublishedQuestionSet } from '#modules/onboarding-questions/onboarding.service.ts';
 import { lockStudent } from '#modules/students/students.repository.ts';
 import { moveStudentToStage } from '#modules/students/students.service.ts';
 
@@ -78,6 +79,8 @@ export async function loginStudent(phoneInput: string, otp: string): Promise<Stu
         },
         t
       );
+      // A28: the student keeps the question set published right now until they finish.
+      await assignPublishedQuestionSet(student.id, t);
       return { isFirstLogin: true, stage: STAGES.IN_APP_ONBOARDING };
     }
     return { isFirstLogin: firstLogin, stage: student.current_stage };

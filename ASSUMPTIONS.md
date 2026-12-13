@@ -152,3 +152,9 @@ is an item that was removed.
 | A101 | The app link goes to the parent (WhatsApp/SMS and email) and to the student's mobile from the form. The parent is the main recipient: "app not installed" reminders count from the parent's message. | Proposed |
 | A102 | Opening the app link only shows a download page; the tap on "Download" is what counts as downloaded, because messaging apps open links on their own to build previews. | Proposed |
 | A103 | The student logs in to the app with their mobile number and a one-time SMS code. If two students share a number (a parent gave their own for two children), the newest student is used. | Proposed |
+
+### Phase 5 · Adaptive questions
+
+| # | Assumption | Status |
+|---|---|---|
+| A104 | The student answers in order: they can go back and change any earlier answer, but not skip ahead. Once the last question is answered the student is Active and the answers are read-only (changes go through the mentor). | Proposed |

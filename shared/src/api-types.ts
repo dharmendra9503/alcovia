@@ -281,3 +281,32 @@ export interface StudentAppLoginResponse {
   isFirstLogin: boolean;
   student: { id: number; name: string; currentStage: string };
 }
+
+// ── Onboarding questions (modules/onboarding-questions) ──────────────────────
+
+export interface OnboardingQuestionView {
+  key: string;
+  text: string;
+  answerType: 'SINGLE_CHOICE' | 'MULTI_CHOICE' | 'TEXT' | 'NUMBER';
+  options: string[] | null;
+  /** Set when the student goes back to change an answer. */
+  currentAnswer: string | number | string[] | null;
+}
+
+/** GET /api/student-app/onboarding and the reply to every answer. */
+export interface OnboardingState {
+  /** NOT_AVAILABLE: not in in-app onboarding (yet). COMPLETED: all questions done (student is ACTIVE). */
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'NOT_AVAILABLE';
+  question: OnboardingQuestionView | null;
+  /** Answered / shown so far. The total can change as answers open or close branches. */
+  progress: { answered: number; total: number };
+  /** The questions answered so far, in order (summary screen, and "back" to change one). */
+  answered: Array<{ key: string; text: string; answer: string | number | string[] }>;
+  questionSetVersion: number | null;
+}
+
+/** POST /api/student-app/onboarding/answers */
+export interface SubmitAnswerRequest {
+  questionKey: string;
+  value: string | number | string[];
+}
