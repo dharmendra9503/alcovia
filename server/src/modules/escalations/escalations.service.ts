@@ -20,6 +20,7 @@ import {
   insertEscalation,
   listEscalationsForStudent,
   lockStudentForEscalation,
+  resolveOpenEscalations,
 } from './escalations.repository.ts';
 
 /**
@@ -91,4 +92,26 @@ export async function getStudentEscalations(studentId: number): Promise<Escalati
       resolvedAt: row.resolved_at ? row.resolved_at.toISOString() : null,
     };
   });
+}
+
+/**
+ * A student left a stage, so "stuck in that stage" is no longer true: close
+ * that stage's open escalation automatically (e.g. the parent finally filled
+ * the form after the CRO was alerted). Called by moveStudentToStage().
+ */
+export async function resolveEscalationsForLeftStage(
+  values: { studentId: number; reason: EscalationReason | undefined; toStageLabel: string },
+  transaction: Transaction
+): Promise<void> {
+  if (!values.reason) return;
+  const count = await resolveOpenEscalations(
+    {
+      studentId: values.studentId,
+      reason: values.reason,
+      note: `Resolved automatically: the student moved on to ${values.toStageLabel}`,
+      resolvedAt: clock.now(),
+    },
+    transaction
+  );
+  if (count > 0) logger.info('escalation.auto_resolved', { studentId: values.studentId, reason: values.reason });
 }

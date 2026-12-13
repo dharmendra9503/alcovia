@@ -45,3 +45,18 @@ export function listEscalationsForStudent(studentId: number) {
     order: [['id', 'DESC']],
   });
 }
+
+/** Closes OPEN escalations for one reason, with a note (resolved_by_staff_id stays NULL = the system). */
+export async function resolveOpenEscalations(
+  values: { studentId: number; reason: EscalationReason; note: string; resolvedAt: Date },
+  transaction: Transaction
+): Promise<number> {
+  const [count] = await CroEscalation.update(
+    { status: ESCALATION_STATUSES.RESOLVED, resolution_note: values.note, resolved_at: values.resolvedAt },
+    {
+      where: { student_id: values.studentId, escalation_reason: values.reason, status: ESCALATION_STATUSES.OPEN },
+      transaction,
+    }
+  );
+  return count;
+}

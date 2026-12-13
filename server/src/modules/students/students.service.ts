@@ -1,7 +1,7 @@
 import type { Transaction } from 'sequelize';
 
 import type { StudentDetail, StudentListItem } from '@alcovia/shared/api-types.ts';
-import { canMove, STAGES, type Stage } from '@alcovia/shared/stages.ts';
+import { canMove, STAGE_LABELS, STAGES, type Stage } from '@alcovia/shared/stages.ts';
 import { RECIPIENT_TYPES } from '@alcovia/shared/statuses.ts';
 
 import { clock } from '#core/clock.ts';
@@ -9,9 +9,14 @@ import { badRequest, conflict, notFound } from '#core/errors.ts';
 import { getQuietHoursFor, nextAllowedTime } from '#core/quiet-hours.ts';
 import sequelize from '#database/index.ts';
 import type { StudentModel } from '#models/Student.ts';
-import { getStudentEscalations } from '#modules/escalations/escalations.service.ts';
+import { getStudentEscalations, resolveEscalationsForLeftStage } from '#modules/escalations/escalations.service.ts';
+import { ESCALATION_REASON_FOR_STAGE } from '#modules/scheduler/reminder-plan.ts';
 import { getNotifications } from '#modules/notifications/notifications.service.ts';
-import { createFormLink, describeLatestFormLink } from '#modules/parent-form/parent-form.service.ts';
+import {
+  createFormLink,
+  describeFormSubmission,
+  describeLatestFormLink,
+} from '#modules/parent-form/parent-form.service.ts';
 import { getReminderPolicy } from '#modules/scheduler/reminder-policy.ts';
 import { cancelPendingJobsForStage, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
@@ -76,6 +81,10 @@ async function moveInTransaction(params: MoveStudentParams, t: Transaction): Pro
   await updateStudentStage(studentId, toStage, now, t);
   await insertStageHistory({ studentId, fromStage: expectedFromStage, toStage, reason, staffId }, t);
   await cancelPendingJobsForStage(studentId, expectedFromStage, t);
+  await resolveEscalationsForLeftStage(
+    { studentId, reason: ESCALATION_REASON_FOR_STAGE[expectedFromStage], toStageLabel: STAGE_LABELS[toStage] },
+    t
+  );
   await runStageEntry(studentId, toStage, now, t);
 }
 
@@ -191,6 +200,7 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       ? { id: loaded.assignedCro.id, name: loaded.assignedCro.name, email: loaded.assignedCro.email }
       : null,
     parentFormLink: await describeLatestFormLink(loaded.id),
+    parentForm: await describeFormSubmission(loaded.id),
     notifications: await getNotifications({ studentId: loaded.id, limit: 200 }),
     escalations: await getStudentEscalations(loaded.id),
     stageHistory: loaded.stageHistory.map(entry => ({

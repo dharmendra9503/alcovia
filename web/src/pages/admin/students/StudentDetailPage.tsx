@@ -194,6 +194,21 @@ export default function StudentDetailPage() {
             />
           </Card>
 
+          {student.parentForm && (
+            <Card title="Parent form" description={`Submitted ${formatIst(student.parentForm.submittedAt)}`}>
+              <DescriptionList
+                items={[
+                  { label: 'Student', value: String(student.parentForm.answers.studentName ?? '—') },
+                  { label: 'Mobile', value: String(student.parentForm.answers.studentPhone ?? '—') },
+                  { label: 'Class', value: String(student.parentForm.answers.classGrade ?? '—') },
+                  { label: 'School', value: String(student.parentForm.answers.schoolName ?? '—') },
+                  { label: 'City', value: String(student.parentForm.answers.city ?? '—') },
+                  { label: 'Consent', value: student.parentForm.answers.consent ? 'Yes' : 'No' },
+                ]}
+              />
+            </Card>
+          )}
+
           <Card title="Parent form link">
             {!student.parentFormLink ? (
               <p className="text-[13px] text-ink-500">No link yet.</p>
