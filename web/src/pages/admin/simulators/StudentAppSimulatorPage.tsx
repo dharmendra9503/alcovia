@@ -1,13 +1,19 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 
-import type { StudentAppLoginResponse, StudentListItem, StudentListResponse } from '@alcovia/shared/api-types.ts';
+import type {
+  OnboardingState,
+  StudentAppLoginResponse,
+  StudentListItem,
+  StudentListResponse,
+} from '@alcovia/shared/api-types.ts';
 
 import { api } from '../../../api/client.ts';
 import { BrandLogo } from '../../../components/BrandLogo.tsx';
 import { DarkTextField } from '../../../components/onboard/DarkTextField.tsx';
 import { GoldButton } from '../../../components/onboard/GoldButton.tsx';
 import { StageBadge } from '../../../components/StageBadge.tsx';
+import { OnboardingQuestionScreen } from '../../../components/student-app/OnboardingQuestionScreen.tsx';
 import { Badge, Card, EmptyState, Highlight, PageHeader } from '../../../components/ui/index.ts';
 
 const DEMO_OTP = '123456';
@@ -24,6 +30,47 @@ export default function StudentAppSimulatorPage() {
   const [session, setSession] = useState<StudentAppLoginResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [onboarding, setOnboarding] = useState<OnboardingState | null>(null);
+  const [answerError, setAnswerError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // After login (and after each answer) the app asks the server what to show.
+  useEffect(() => {
+    if (!session) return setOnboarding(null);
+    api
+      .get<OnboardingState>('/student-app/onboarding', { bearerToken: session.token })
+      .then(setOnboarding)
+      .catch(() => setOnboarding(null));
+  }, [session]);
+
+  async function answer(questionKey: string, value: string | number | string[]) {
+    if (!session) return;
+    setIsSaving(true);
+    setAnswerError(null);
+    try {
+      setOnboarding(
+        await api.post<OnboardingState>(
+          '/student-app/onboarding/answers',
+          { questionKey, value },
+          { bearerToken: session.token }
+        )
+      );
+    } catch (err) {
+      setAnswerError((err as Error).message);
+    } finally {
+      setIsSaving(false);
+    }
+  }
+
+  async function goBack(questionKey: string) {
+    if (!session) return;
+    setAnswerError(null);
+    setOnboarding(
+      await api.get<OnboardingState>(`/student-app/onboarding?focus=${encodeURIComponent(questionKey)}`, {
+        bearerToken: session.token,
+      })
+    );
+  }
 
   useEffect(() => {
     api
@@ -57,7 +104,7 @@ export default function StudentAppSimulatorPage() {
             <Badge tone="gold">Test mode</Badge>
           </span>
         }
-        description="Stands in for the Alcovia Android app, using the same API. The first login proves the app is installed and moves the student to in-app onboarding."
+        description="Stands in for the Alcovia Android app, using the same API. The first login proves the app is installed; then the server asks the onboarding questions one by one — the last answer makes the student Active."
       />
       <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
         <Card
@@ -123,23 +170,45 @@ export default function StudentAppSimulatorPage() {
                   Log in
                 </GoldButton>
               </form>
+            ) : onboarding?.status === 'IN_PROGRESS' && onboarding.question ? (
+              <div className="mt-6 flex flex-1 flex-col">
+                {session.isFirstLogin && onboarding.progress.answered === 0 && (
+                  <p className="mb-4 rounded-lg border border-gold-400/30 bg-gold-400/10 px-3 py-2 text-[11px] text-gold-300">
+                    First login seen by the server — the app is installed. Welcome, {session.student.name.split(' ')[0]}
+                    !
+                  </p>
+                )}
+                <OnboardingQuestionScreen
+                  state={onboarding}
+                  onAnswer={(key, value) => void answer(key, value)}
+                  onBack={key => void goBack(key)}
+                  isSaving={isSaving}
+                  error={answerError}
+                />
+              </div>
             ) : (
               <div className="mt-8 flex flex-1 flex-col gap-4 text-ink-50">
                 <p className="eyebrow text-[10px] text-gold-400">
-                  {session.isFirstLogin ? 'First login' : 'Welcome back'}
+                  {onboarding?.status === 'COMPLETED' ? 'Onboarding complete' : 'Welcome back'}
                 </p>
                 <h2 className="text-2xl leading-snug font-semibold">
-                  Hi <span className="text-gold-400 italic">{session.student.name.split(' ')[0]}</span>
+                  {onboarding?.status === 'COMPLETED' ? "You're all set, " : 'Hi '}
+                  <span className="text-gold-400 italic">{session.student.name.split(' ')[0]}</span>
                 </h2>
-                <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-[12px] leading-relaxed text-ink-50/75">
-                  {session.isFirstLogin
-                    ? 'The server saw your first login: the app is installed. You are now in onboarding.'
-                    : 'You are logged in.'}
-                  <div className="mt-3">
-                    <StageBadge stage={session.student.currentStage} />
-                  </div>
-                </div>
-                <p className="text-[12px] text-ink-50/50">Your onboarding questions will appear here (Phase 5).</p>
+                {onboarding?.status === 'COMPLETED' ? (
+                  <ul className="space-y-2">
+                    {onboarding.answered.map(item => (
+                      <li key={item.key} className="rounded-lg border border-white/10 bg-white/5 px-3 py-2">
+                        <p className="text-[10px] text-ink-50/50">{item.text}</p>
+                        <p className="text-[12px] font-medium">
+                          {Array.isArray(item.answer) ? item.answer.join(', ') : item.answer}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="text-[12px] text-ink-50/60">Onboarding questions open after the first login.</p>
+                )}
                 <button
                   type="button"
                   onClick={() => setSession(null)}

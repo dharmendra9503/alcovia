@@ -18,6 +18,17 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
     res.status(err.status).json(body);
     return;
   }
+  // express.json() could not read the body (not JSON, or too large).
+  if (err?.type === 'entity.parse.failed' || err?.type === 'entity.too.large') {
+    const body: ApiError = {
+      error: {
+        code: 'BAD_REQUEST',
+        message: err.type === 'entity.too.large' ? 'Request too large.' : 'The request body is not valid JSON.',
+      },
+    };
+    res.status(err.type === 'entity.too.large' ? 413 : 400).json(body);
+    return;
+  }
   if (err instanceof UniqueConstraintError) {
     const body: ApiError = { error: { code: 'DUPLICATE', message: 'This record already exists.' } };
     res.status(409).json(body);

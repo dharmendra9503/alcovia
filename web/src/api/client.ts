@@ -30,12 +30,20 @@ export class ApiRequestError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+/** Staff pages use the login cookie; the student-app simulator sends the app's bearer token instead. */
+interface RequestOptions {
+  bearerToken?: string;
+}
+
+async function request<T>(method: string, path: string, body?: unknown, options: RequestOptions = {}): Promise<T> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (options.bearerToken) headers.Authorization = `Bearer ${options.bearerToken}`;
   let response: Response;
   try {
     response = await fetch(`${BASE_URL}${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'include',
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -45,14 +53,15 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     throw new ApiRequestError(0, null, timedOut ? 'The server took too long to answer.' : 'Cannot reach the server.');
   }
   const data = response.status === 204 ? null : await response.json().catch(() => null);
-  if (response.status === 401 && onUnauthorized) onUnauthorized();
+  // A student-app 401 must not log the staff member out of the admin panel.
+  if (response.status === 401 && onUnauthorized && !options.bearerToken) onUnauthorized();
   if (!response.ok) throw new ApiRequestError(response.status, data as ApiError | null);
   return data as T;
 }
 
 export const api = {
-  get: <T>(path: string) => request<T>('GET', path),
-  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
-  put: <T>(path: string, body?: unknown) => request<T>('PUT', path, body ?? {}),
-  delete: <T>(path: string) => request<T>('DELETE', path),
+  get: <T>(path: string, options?: RequestOptions) => request<T>('GET', path, undefined, options),
+  post: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('POST', path, body ?? {}, options),
+  put: <T>(path: string, body?: unknown, options?: RequestOptions) => request<T>('PUT', path, body ?? {}, options),
+  delete: <T>(path: string, options?: RequestOptions) => request<T>('DELETE', path, undefined, options),
 };

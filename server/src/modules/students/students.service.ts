@@ -17,6 +17,7 @@ import {
   describeFormSubmission,
   describeLatestFormLink,
 } from '#modules/parent-form/parent-form.service.ts';
+import { getStudentOnboardingAnswers } from '#modules/onboarding-questions/onboarding.service.ts';
 import { getReminderPolicy } from '#modules/scheduler/reminder-policy.ts';
 import { cancelPendingJobsForStage, scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
@@ -207,6 +208,7 @@ export async function getStudentDetail(studentId: number): Promise<StudentDetail
       : null,
     parentFormLink: await describeLatestFormLink(loaded.id),
     parentForm: await describeFormSubmission(loaded.id),
+    onboarding: await getStudentOnboardingAnswers(loaded),
     notifications: await getNotifications({ studentId: loaded.id, limit: 200 }),
     escalations: await getStudentEscalations(loaded.id),
     stageHistory: loaded.stageHistory.map(entry => ({

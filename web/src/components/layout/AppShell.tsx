@@ -14,7 +14,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
   const testMode = useTestMode();
   return (
     <div className="flex min-h-screen">
-      <aside className="sticky top-0 flex h-screen w-64 shrink-0 flex-col bg-forest-900 text-ink-50">
+      <aside className="sticky top-0 flex h-screen w-80 shrink-0 flex-col bg-forest-900 text-ink-50">
         <div className="flex flex-col items-center border-b border-white/10 px-5 pt-6 pb-5">
           <BrandLogo variant="on-dark" className="h-24 w-24" />
           <p className="eyebrow mt-1 text-[10px] text-gold-400">Onboarding engine</p>
@@ -58,7 +58,7 @@ export function AppShell({ children, footer }: { children: ReactNode; footer?: R
       </aside>
       <div className="min-w-0 flex-1">
         {testMode && <ClockBar />}
-        <main className="px-10 py-10">
+        <main className="px-10 pt-6 pb-10">
           <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>

@@ -51,7 +51,7 @@ is an item that was removed.
 
 | # | Assumption | Status |
 |---|---|---|
-| A26 | Question rules (`show_if_rule`) use a simple JSON format: `equals`, `not_equals`, `in`, combined with `all` / `any`. Admins build them from dropdowns; no free-form code. (v1: rules are entered as JSON in the admin panel and validated before publishing; the dropdown builder is v2, see A79.) | Agreed |
+| A26 | Question rules (`show_if_rule`) use a simple JSON format: `equals`, `not_equals`, `in`, combined with `all` / `any`. Admins build them from dropdowns (earlier question · is / is not / is one of · answer); nobody writes JSON or code. The rule is checked before publishing. | Agreed |
 | A27 | A published question set is never edited. "Edit" creates a new draft copy; publishing it archives the old one. Only one set is published at a time. | Agreed |
 | A28 | A student gets the currently published question set at first login and keeps it until onboarding is finished. | Agreed |
 | A29 | A student can go back and change an answer. Answers to questions whose rule is no longer true are deleted, so nothing contradicts the new answer. | Agreed |
@@ -117,7 +117,7 @@ is an item that was removed.
 | A76 | The APK link goes through our server and records `students.app_downloaded_at`, so the CRO can tell "never downloaded" apart from "downloaded but not logged in" (install help needed). | Agreed |
 | A77 | Stage 6: the daily study log check runs at 7 PM IST. 1 missed day → nudge the student; 2 days in a row → nudge the parent; 3 days with no log and no app activity → escalate `REPEATED_INACTIVITY`. Session reminder 1 hour before; a missed session notifies student, parent and CRO. | Agreed |
 | A78 | v1 builds Stages 1–4 end to end, the Stage 5 rule engine with a simulated app, the admin panel, mock providers that can fail on purpose, the fast-forward clock and one Stage 6 example (study-log nudge). | Agreed |
-| A79 | Cut from v1: real providers and Android app (mocked / simulated behind the same interfaces), dropdown rule builder (v1 uses a validated JSON box), enforced staff roles (v1 uses a simple login with seeded users), CRO digest, trial expiry, content cards, per-parent quiet hours, multiple languages, LLM admin assistant, Redis and multiple workers. | Agreed |
+| A79 | Cut from v1: real providers and Android app (mocked / simulated behind the same interfaces), nested rule groups in the builder (one level of all / any is supported), enforced staff roles (v1 uses a simple login with seeded users), CRO digest, trial expiry, content cards, per-parent quiet hours, multiple languages, LLM admin assistant, Redis and multiple workers. | Agreed |
 | A80 | Success is measured by: median time from payment to active; funnel conversion and drop-off per stage; conversions per reminder number; delivery, failure, bounce, fallback and unconfirmed rates per channel; escalations per CRO and time to resolve; overdue jobs and duplicate sends (both must be 0); daily log and session attendance rates. | Agreed |
 
 ## Build phases (1–8)

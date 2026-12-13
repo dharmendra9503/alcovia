@@ -23,6 +23,10 @@ const TONES: Record<string, BadgeTone> = {
   // escalations
   OPEN: 'maroon',
   RESOLVED: 'neutral',
+  // question sets
+  DRAFT: 'gold',
+  PUBLISHED: 'success',
+  ARCHIVED: 'neutral',
 };
 
 export function StatusBadge({ status }: { status: string }) {
