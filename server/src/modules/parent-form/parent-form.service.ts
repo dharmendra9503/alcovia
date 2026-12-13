@@ -11,6 +11,7 @@ import { getSetting } from '#modules/settings/settings.service.ts';
 
 import {
   findActiveFormLink,
+  findFormSubmission,
   findLatestFormLink,
   insertFormLink,
   setFormLinkTokenHash,
@@ -65,4 +66,11 @@ export async function describeLatestFormLink(studentId: number) {
     usedAt: link.used_at ? link.used_at.toISOString() : null,
     isActive,
   };
+}
+
+/** For the admin panel: the parent's answers, once submitted. */
+export async function describeFormSubmission(studentId: number) {
+  const submission = await findFormSubmission(studentId);
+  if (!submission) return null;
+  return { submittedAt: submission.created_at.toISOString(), answers: submission.form_answers };
 }

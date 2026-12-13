@@ -47,7 +47,7 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 | `settings` | Read / validate / write `system_settings` | 1 ✅ |
 | `enrollment` | Razorpay webhook (signature check), grant trial, `enroll()`; payment reconciliation in Phase 3 | 2 ✅ |
 | `students` | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail | 2 ✅ |
-| `parent-form` | Secure links (Phase 2 ✅), form page data and submit (Phase 4) | 2 / 4 |
+| `parent-form` | Secure links (2 ✅); public view + submit: one transaction saves answers, closes the link, sets the student phone and moves the stage (4 ✅) | 2 / 4 |
 | `scheduler` | Create jobs, claim with SKIP LOCKED (`claimDueJobs`), `runJob` safety checks and retries, handler registry (Phase 3 ✅); `getReminderPolicy()` | 3 |
 | `notifications` | Send handler (save before send), retry and fallback jobs, delivery status, mock providers, stuck-send recovery, `getChannelOrder()` | 3 ✅ |
 | `templates` | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots | 3 ✅ |

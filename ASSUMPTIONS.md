@@ -142,3 +142,10 @@ is an item that was removed.
 |---|---|---|
 | A97 | "Not on WhatsApp" does not mean the phone number is wrong: SMS to the same number is still tried, and only an SMS "invalid number" marks the phone invalid. | Proposed |
 | A98 | The first form link goes out as two parts (phone and email). The CRO is alerted only if neither part reaches the parent. | Proposed |
+
+### Phase 4 · Parent form and app install
+
+| # | Assumption | Status |
+|---|---|---|
+| A99 | When a student leaves a stage (e.g. the parent finally submits the form after the CRO was alerted), that stage's open escalation is closed automatically with a note; the CRO does not have to close it by hand. | Proposed |
+| A100 | The parent can correct the student's name in the form; the corrected name replaces the one from the payment. | Proposed |

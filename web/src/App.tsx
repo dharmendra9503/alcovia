@@ -12,6 +12,7 @@ import StudentDetailPage from './pages/admin/students/StudentDetailPage.tsx';
 import StudentsPage from './pages/admin/students/StudentsPage.tsx';
 import SystemStatusPage from './pages/admin/SystemStatusPage.tsx';
 import LoginPage from './pages/auth/LoginPage.tsx';
+import ParentFormPage from './pages/onboard/ParentFormPage.tsx';
 
 /**
  * Page routes:
@@ -23,6 +24,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
+      <Route path="/onboard/:token" element={<ParentFormPage />} />
       <Route
         path="/admin/*"
         element={

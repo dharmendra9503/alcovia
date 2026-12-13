@@ -120,6 +120,8 @@ export interface StudentDetail {
   parent: { id: number; name: string; phone: string | null; email: string | null };
   assignedCro: { id: number; name: string; email: string } | null;
   parentFormLink: { url: string; expiresAt: string; usedAt: string | null; isActive: boolean } | null;
+  /** What the parent filled in (fields are not fixed — A17), once submitted. */
+  parentForm: { submittedAt: string; answers: Record<string, unknown> } | null;
   stageHistory: Array<{
     id: number;
     fromStage: string | null;
@@ -215,4 +217,36 @@ export type MockFailureModeValue = 'none' | 'temporary' | 'permanent';
 /** GET/PUT /api/dev/mock-failures */
 export interface MockFailuresResponse {
   failures: Record<'WHATSAPP' | 'SMS' | 'EMAIL', MockFailureModeValue>;
+}
+
+// ── Parent form (modules/parent-form, public) ────────────────────────────────
+
+/**
+ * Where a form link stands when the parent opens it.
+ * EXPIRED: a newer reminder carries a fresh link (A15). USED: already submitted (A16).
+ */
+export type ParentFormLinkState = 'OPEN' | 'EXPIRED' | 'USED' | 'NOT_FOUND';
+
+/** GET /api/onboard/:token */
+export interface ParentFormView {
+  state: ParentFormLinkState;
+  studentName: string | null;
+  parentName: string | null;
+  expiresAt: string | null;
+}
+
+/** The sample fields (A17); stored as JSON so they can change without a table change. */
+export interface ParentFormAnswers {
+  studentName: string;
+  studentPhone: string;
+  classGrade: string;
+  schoolName: string;
+  city: string;
+  consent: boolean;
+}
+
+/** POST /api/onboard/:token */
+export interface ParentFormSubmitResponse {
+  state: 'SUBMITTED' | 'ALREADY_SUBMITTED';
+  studentName: string;
 }
