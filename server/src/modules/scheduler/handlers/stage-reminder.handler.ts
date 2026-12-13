@@ -1,6 +1,6 @@
 import { JOB_TYPES, type RecipientType } from '@alcovia/shared/statuses.ts';
 import type { Stage } from '@alcovia/shared/stages.ts';
-import { RECIPIENT_LABELS, stageLabel } from '@alcovia/shared/plain-words.ts';
+import { RECIPIENT_SHORT_LABELS } from '@alcovia/shared/plain-words.ts';
 
 import sequelize from '#database/index.ts';
 import { findOpenEscalation } from '#modules/escalations/escalations.repository.ts';
@@ -26,11 +26,11 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
   if (!student) return { status: 'skipped', reason: 'No student' };
   const { stage, reminderNumber } = job.job_payload as { stage: Stage; reminderNumber: number };
   const policy = await getReminderPolicy(stage);
-  if (!policy) return { status: 'skipped', reason: `No reminders are set for “${stageLabel(stage)}”` };
+  if (!policy) return { status: 'skipped', reason: 'Skipped: no reminders set for this step' };
 
   const reason = ESCALATION_REASON_FOR_STAGE[stage];
   if (reason && (await sequelize.transaction(t => findOpenEscalation(student.id, reason, t)))) {
-    return { status: 'skipped', reason: 'The CRO has taken over (escalation open)' };
+    return { status: 'skipped', reason: 'Skipped: the CRO has taken over' };
   }
 
   if (reminderNumber > policy.max_reminders) {
@@ -43,8 +43,8 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
     return {
       status: 'done',
       note: created
-        ? `No reply after ${policy.max_reminders} reminders: the CRO was alerted`
-        : `No reply after ${policy.max_reminders} reminders: the CRO already has an open alert`,
+        ? `No reply after ${policy.max_reminders} reminders · CRO alerted`
+        : `No reply after ${policy.max_reminders} reminders · CRO already alerted`,
     };
   }
 
@@ -88,6 +88,6 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
   await sequelize.transaction(t => scheduleJobs([...sends, ...chainFromHere], t));
   return {
     status: 'done',
-    note: `Reminder ${reminderNumber} of ${policy.max_reminders}: sending to ${sends.map(send => RECIPIENT_LABELS[(send.payload as { recipientType: string }).recipientType]).join(' and ') || 'no one'}`,
+    note: `Sending to ${sends.map(send => RECIPIENT_SHORT_LABELS[(send.payload as { recipientType: string }).recipientType]).join(' + ') || 'no one'}`,
   };
 };

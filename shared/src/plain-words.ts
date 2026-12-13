@@ -52,39 +52,6 @@ export const MESSAGE_TYPE_LABELS: Record<string, string> = {
   STUDY_LOG_NUDGE_PARENT: 'Study log nudge (parent)',
 };
 
-/** What the message is, for sentences: "Send <phrase> to the parent". */
-const MESSAGE_PHRASES: Record<string, string> = {
-  PARENT_FORM_LINK: 'the parent form link',
-  PARENT_FORM_REMINDER: 'a reminder to fill the parent form',
-  APP_LINK: 'the app download link',
-  APP_LINK_STUDENT: 'the app download link',
-  APP_INSTALL_REMINDER: 'a reminder to install the app',
-  APP_INSTALL_REMINDER_STUDENT: 'a reminder to install the app',
-  ONBOARDING_NUDGE: 'a nudge to finish the onboarding questions',
-  CRO_NEW_STUDENT: 'a “new student” alert',
-  CRO_STAGE_REMINDER: 'an update that a reminder went out',
-  CRO_ESCALATION: 'an alert that this student needs a human',
-  STUDY_LOG_NUDGE_STUDENT: 'a nudge to log today’s study',
-  STUDY_LOG_NUDGE_PARENT: 'a note that their child has not logged study',
-};
-
-export function messagePhrase(templateKey: string): string {
-  return MESSAGE_PHRASES[templateKey] ?? 'a message';
-}
-
-/** Channel names inside a sentence ("by email"). */
-const CHANNEL_IN_SENTENCE: Record<string, string> = { WHATSAPP: 'WhatsApp', SMS: 'SMS', EMAIL: 'email' };
-
-/** ["WHATSAPP","SMS"] → "WhatsApp, then SMS". */
-export function channelList(channels: readonly string[]): string {
-  return channels.map(channel => CHANNEL_IN_SENTENCE[channel] ?? channel).join(', then ');
-}
-
-/** "the parent form link to the parent" — what + who. */
-export function messageTo(templateKey: string, recipientType: string): string {
-  return `${messagePhrase(templateKey)} to ${RECIPIENT_LABELS[recipientType] ?? 'someone'}`;
-}
-
 // ── Statuses ─────────────────────────────────────────────────────────────────
 
 /** The same code can mean different things for a job and a message (PENDING). */
@@ -135,13 +102,6 @@ export function statusLabel(status: string, kind: StatusKind = 'other'): string 
 
 // ── Jobs ─────────────────────────────────────────────────────────────────────
 
-/** Why a stage sends reminders: "the parent form is not filled yet". */
-const STAGE_WAITING_FOR: Partial<Record<Stage, string>> = {
-  PARENT_FORM_PENDING: 'the parent form is not filled yet',
-  APP_INSTALL_PENDING: 'the app is not installed yet',
-  IN_APP_ONBOARDING: 'the onboarding questions are not finished',
-};
-
 export function stageLabel(stage: unknown): string {
   return isStage(stage) ? STAGE_LABELS[stage] : String(stage ?? '');
 }
@@ -156,10 +116,39 @@ interface JobPayloadWords {
   fallbackForNotificationId?: number | null;
 }
 
+/** Message names, short: "Form link", "New student alert". */
+const MESSAGE_NAMES: Record<string, string> = {
+  PARENT_FORM_LINK: 'Form link',
+  PARENT_FORM_REMINDER: 'Form reminder',
+  APP_LINK: 'App link',
+  APP_LINK_STUDENT: 'App link',
+  APP_INSTALL_REMINDER: 'Install-the-app reminder',
+  APP_INSTALL_REMINDER_STUDENT: 'Install-the-app reminder',
+  ONBOARDING_NUDGE: 'Finish-the-questions reminder',
+  CRO_NEW_STUDENT: 'New student alert',
+  CRO_STAGE_REMINDER: 'Reminder update',
+  CRO_ESCALATION: 'Needs-attention alert',
+  STUDY_LOG_NUDGE_STUDENT: 'Log-your-study reminder',
+  STUDY_LOG_NUDGE_PARENT: 'No-study-logged note',
+};
+
+/** What a waiting stage is waiting for, as a reminder reason. */
+const STILL_WAITING: Partial<Record<Stage, string>> = {
+  PARENT_FORM_PENDING: 'Form not filled yet',
+  APP_INSTALL_PENDING: 'App not installed yet',
+  IN_APP_ONBOARDING: 'Questions not finished yet',
+};
+
+/** ["WHATSAPP","SMS"] → "WhatsApp → SMS" (the order channels are tried). */
+export function channelFlow(channels: readonly string[]): string {
+  return channels.map(channel => CHANNEL_LABELS[channel] ?? channel).join(' → ');
+}
+
 /**
- * One sentence: what this job will do (or did).
- * `maxReminders` (from the reminder policy) lets a reminder say "2 of 3", and
- * the run after the last reminder say that it hands the student to the CRO.
+ * A short label for a job, read at a glance: who · what (how).
+ *   "Parent · Form link (WhatsApp → SMS)", "Reminder 2 of 3 · Form not filled yet".
+ * `maxReminders` (from the reminder policy) adds "of 3", and turns the run after
+ * the last reminder into "No reply → CRO takes over".
  */
 export function describeJob(
   jobType: string,
@@ -169,32 +158,32 @@ export function describeJob(
   const p = (payload ?? {}) as JobPayloadWords;
   switch (jobType) {
     case 'SEND_PARENT_FORM_LINK':
-      return 'Send the parent form link to the parent';
+      return 'Parent · Form link';
     case 'SEND_APP_LINK':
-      return 'Send the app download link to the parent and the student';
+      return 'Parent & student · App link';
     case 'STAGE_REMINDER': {
       const n = p.reminderNumber ?? 1;
       const max = options.maxReminders;
-      const why = (isStage(p.stage) && STAGE_WAITING_FOR[p.stage]) || 'the student has not moved on';
-      if (max !== undefined && n > max) return `No reply after ${max} reminders: hand the student to the CRO`;
-      return `Reminder ${n}${max ? ` of ${max}` : ''}, because ${why}`;
+      if (max !== undefined && n > max) return 'No reply → CRO takes over';
+      const why = (isStage(p.stage) && STILL_WAITING[p.stage]) || 'Still waiting';
+      return `Reminder ${n}${max ? ` of ${max}` : ''} · ${why}`;
     }
     case 'SEND_NOTIFICATION':
     case 'RETRY_NOTIFICATION': {
-      const what = messageTo(p.templateKey ?? '', p.recipientType ?? '');
-      const how = p.channels?.length ? ` by ${channelList(p.channels)}` : '';
-      if (p.fallbackForNotificationId) return `Send ${what} on the next channel (the last one failed)`;
-      if ((p.attempt ?? 1) > 1) return `Try again (try ${p.attempt}): send ${what}${how}`;
-      return `Send ${what}${how}`;
+      const who = RECIPIENT_SHORT_LABELS[p.recipientType ?? ''] ?? 'Someone';
+      const what = MESSAGE_NAMES[p.templateKey ?? ''] ?? 'Message';
+      if (p.fallbackForNotificationId) return `${who} · ${what} · next channel`;
+      if ((p.attempt ?? 1) > 1) return `${who} · ${what} · retry ${p.attempt}`;
+      return `${who} · ${what}${p.channels?.length ? ` (${channelFlow(p.channels)})` : ''}`;
     }
     case 'ESCALATE_TO_CRO':
-      return 'Hand the student to the CRO';
+      return 'CRO takes over';
     case 'RECONCILE_PAYMENTS':
-      return 'Check Razorpay for payments we missed';
+      return 'Check for missed payments';
     case 'RECOVER_STUCK_SENDS':
-      return 'Check for messages stuck halfway through sending';
+      return 'Check for stuck messages';
     case 'DAILY_ENGAGEMENT_CHECK':
-      return 'Daily 7 PM check: nudge students who have not logged study';
+      return 'Daily 7 PM study check';
     default:
       return statusLabel(jobType);
   }

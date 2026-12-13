@@ -88,7 +88,7 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
       studentId: row.student_id,
       studentName: row.student_name,
       croName: row.cro_name,
-      title: `Did not work: ${lowerFirst(describeJob(row.job_type, parseJson(row.job_payload)))}`,
+      title: `Failed: ${describeJob(row.job_type, parseJson(row.job_payload))}`,
       detail: row.last_error,
       at: iso(row.updated_at),
     })),
@@ -118,10 +118,6 @@ export async function getAttention(croId?: number): Promise<AttentionResponse> {
     response.unconfirmedMessages.length +
     response.failedEnrollments.length;
   return response;
-}
-
-function lowerFirst(text: string): string {
-  return text.charAt(0).toLowerCase() + text.slice(1);
 }
 
 /** Raw SQL returns JSON columns as text. */

@@ -2,7 +2,7 @@ import { addMinutes } from 'date-fns';
 import { UniqueConstraintError } from 'sequelize';
 
 import { DELIVERY_STATUSES, ESCALATION_REASONS, RECIPIENT_TYPES } from '@alcovia/shared/statuses.ts';
-import { CHANNEL_LABELS, channelList, RECIPIENT_LABELS, statusLabel } from '@alcovia/shared/plain-words.ts';
+import { CHANNEL_LABELS, RECIPIENT_SHORT_LABELS, statusLabel } from '@alcovia/shared/plain-words.ts';
 
 import { formatInTimeZone } from 'date-fns-tz';
 
@@ -53,7 +53,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
 
   const recipient = await resolveRecipient(student, payload.recipientType);
   if (!recipient)
-    return { status: 'skipped', reason: `Skipped: no one to send to (${RECIPIENT_LABELS[payload.recipientType]})` };
+    return { status: 'skipped', reason: `Skipped: no ${RECIPIENT_SHORT_LABELS[payload.recipientType]} to send to` };
 
   // 1. Quiet hours
   const window = await getQuietHoursFor({ recipientType: recipient.type, parentId: recipient.parentId });
@@ -63,7 +63,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     return {
       status: 'rescheduled',
       runAt,
-      reason: `Night-time (quiet hours): waits until ${formatInTimeZone(runAt, window.timezone, 'd MMM, h:mm a')}${window.timezone === 'Asia/Kolkata' ? ' IST' : ` (${window.timezone})`}`,
+      reason: `Waiting till ${formatInTimeZone(runAt, window.timezone, 'h:mm a, d MMM')} (no messages at night)`,
     };
   }
 
@@ -129,7 +129,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     await markNotificationUnconfirmed(notification.id, `Provider call failed: ${String(error)}`);
     return {
       status: 'done',
-      note: `${CHANNEL_LABELS[channel]}: not sure it went out, so it was not sent again (marked “not confirmed”)`,
+      note: `${CHANNEL_LABELS[channel]}: not sure it was sent, so not sent again`,
     };
   }
 
@@ -147,7 +147,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
         raw: { mock: true },
       });
     }
-    return { status: 'done', note: `Sent by ${CHANNEL_LABELS[channel]}` };
+    return { status: 'done', note: `Sent on ${CHANNEL_LABELS[channel]}` };
   }
 
   const followUp = await sequelize.transaction(async t => {
@@ -166,7 +166,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
       t
     );
   });
-  return { status: 'done', note: `${CHANNEL_LABELS[channel]} failed (${result.reason}). ${followUp}` };
+  return { status: 'done', note: `${CHANNEL_LABELS[channel]} failed (${result.reason}) · ${followUp}` };
 };
 
 /** The job ran before (worker crashed after saving): decide from what was saved, never send blindly. */
@@ -180,12 +180,12 @@ async function handleAlreadySaved(idempotencyKey: string): Promise<JobResult> {
     await markNotificationUnconfirmed(existing.id, 'Worker stopped mid-send; outcome unknown');
     return {
       status: 'done',
-      note: `Not sure message #${existing.id} went out, so it was not sent again (marked “not confirmed”)`,
+      note: 'Not sure it was sent, so not sent again',
     };
   }
   return {
     status: 'done',
-    note: `Message #${existing.id} was already handled (${statusLabel(existing.delivery_status, 'message').toLowerCase()})`,
+    note: `Already done earlier (${statusLabel(existing.delivery_status, 'message').toLowerCase()})`,
   };
 }
 
@@ -203,13 +203,13 @@ async function noChannelLeft(
     if (await wasGroupDelivered(payload.groupKey)) {
       return {
         status: 'done',
-        note: `Every channel failed (${channelList(order)}), but the message reached them another way`,
+        note: 'This channel failed, but the message reached them another way',
       };
     }
     if (await hasOtherActiveGroupJobs(payload.groupKey, jobId)) {
       return {
         status: 'done',
-        note: `Every channel failed (${channelList(order)}); the other part of this message is still trying`,
+        note: 'This channel failed; still trying the other way',
       };
     }
   }
@@ -227,13 +227,11 @@ async function noChannelLeft(
     });
     return {
       status: 'done',
-      note: created
-        ? 'Every channel failed: the CRO was alerted'
-        : 'Every channel failed: the CRO already has an open alert',
+      note: created ? 'All channels failed · CRO alerted' : 'All channels failed · CRO already alerted',
     };
   }
   return {
     status: 'skipped',
-    reason: `Skipped: ${RECIPIENT_LABELS[payload.recipientType]} has no contact we can use (${channelList(order)})`,
+    reason: `Skipped: no working ${order.map(channel => CHANNEL_LABELS[channel]).join(' / ')} for ${RECIPIENT_SHORT_LABELS[payload.recipientType]?.toLowerCase()}`,
   };
 }

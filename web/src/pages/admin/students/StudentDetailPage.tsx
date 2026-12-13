@@ -88,7 +88,10 @@ export default function StudentDetailPage() {
             />
           </Card>
 
-          <Card title="Scheduled jobs" description="What the system did and will do for this student, in time order.">
+          <Card
+            title="Scheduled jobs"
+            description="Everything the system did or will do for this student. Newest first."
+          >
             {student.scheduledJobs.length === 0 ? (
               <EmptyState title="Nothing scheduled" />
             ) : (

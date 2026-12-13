@@ -4,13 +4,13 @@ import { describe, it } from 'node:test';
 import { describeJob, describeSettingValue, statusLabel } from '@alcovia/shared/plain-words.ts';
 
 describe('plain words for staff', () => {
-  it('describes a reminder with its number and the reason', () => {
+  it('labels a reminder with its number and what is still missing', () => {
     const text = describeJob(
       'STAGE_REMINDER',
       { stage: 'PARENT_FORM_PENDING', reminderNumber: 2 },
       { maxReminders: 3 }
     );
-    assert.equal(text, 'Reminder 2 of 3, because the parent form is not filled yet');
+    assert.equal(text, 'Reminder 2 of 3 · Form not filled yet');
   });
 
   it('says the run after the last reminder hands over to the CRO', () => {
@@ -19,27 +19,27 @@ describe('plain words for staff', () => {
       { stage: 'APP_INSTALL_PENDING', reminderNumber: 4 },
       { maxReminders: 3 }
     );
-    assert.equal(text, 'No reply after 3 reminders: hand the student to the CRO');
+    assert.equal(text, 'No reply → CRO takes over');
   });
 
-  it('describes a message by what, who and which channels', () => {
+  it('labels a message as who · what (channels)', () => {
     const text = describeJob('SEND_NOTIFICATION', {
       templateKey: 'PARENT_FORM_LINK',
       recipientType: 'PARENT',
       channels: ['WHATSAPP', 'SMS'],
     });
-    assert.equal(text, 'Send the parent form link to the parent by WhatsApp, then SMS');
+    assert.equal(text, 'Parent · Form link (WhatsApp → SMS)');
   });
 
   it('describes retries and fallbacks', () => {
     const retry = describeJob('RETRY_NOTIFICATION', { templateKey: 'APP_LINK', recipientType: 'STUDENT', attempt: 2 });
-    assert.equal(retry, 'Try again (try 2): send the app download link to the student');
+    assert.equal(retry, 'Student · App link · retry 2');
     const fallback = describeJob('SEND_NOTIFICATION', {
       templateKey: 'APP_LINK',
       recipientType: 'PARENT',
       fallbackForNotificationId: 7,
     });
-    assert.equal(fallback, 'Send the app download link to the parent on the next channel (the last one failed)');
+    assert.equal(fallback, 'Parent · App link · next channel');
   });
 
   it('never shows a raw key, even for an unknown job type', () => {
