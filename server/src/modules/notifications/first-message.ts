@@ -84,7 +84,9 @@ export async function fanOutFirstMessage(values: {
   };
 }
 
-/** "parent-phone" → "phone (WhatsApp → SMS)"; "parent-email" → "email". */
+/** "parent-phone" → "Parent phone (WhatsApp → SMS)"; "student-email" → "Student email". */
 function partLabel(name: string, channels: readonly string[]): string {
-  return name.endsWith('-email') ? 'email' : `phone (${channelFlow(channels)})`;
+  const [who, kind] = name.split('-');
+  const person = who.charAt(0).toUpperCase() + who.slice(1);
+  return kind === 'email' ? `${person} email` : `${person} phone (${channelFlow(channels)})`;
 }

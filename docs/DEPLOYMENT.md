@@ -72,6 +72,8 @@ Deploy App first (its start creates the tables and the demo data — safe to rep
 ## Notes
 
 - **Every App start** runs migrations (only new ones apply) and the seed (it skips what exists) — data stays.
-- **Start clean** on Railway: in the MySQL service's data tab, drop the tables, then redeploy App.
+- **Start clean** on Railway: `railway ssh` into App, then `export PATH="/mise/shims:$PATH"` and
+  `npm run db:reset -w server`. The Worker re-creates its recurring jobs (7 PM study check,
+  stuck-send check) by itself within ~2 minutes — no restart needed.
 - The demo staff password is public (README). For anything beyond a demo: change it, set
   `TEST_MODE=false`, remove `DEMO_DEPLOYMENT`, and connect real providers.

@@ -245,7 +245,7 @@ describe('full student journey (fresh database, real API + worker)', () => {
     assert.equal(log.status, 200);
   });
 
-  it('stage 6: logged today → no nudge at 7 PM; missed the next day → nudge', async () => {
+  it('stage 6: logged → no nudge; 1 missed day → student (even if the check runs late); 2 → parent', async () => {
     const nextCheck = async () =>
       (
         await rows<{ run_at: Date }>(
@@ -259,11 +259,22 @@ describe('full student journey (fresh database, real API + worker)', () => {
     await runWorker();
     assert.equal(await nudges(), 0, 'logged today: nothing sent');
 
+    // This check runs 13 h LATE (next morning, as after "Next 8 AM"): it must still judge
+    // its own day — one missed day → the student, not the parent.
+    await setAppTime(new Date(new Date((await nextCheck()).run_at).getTime() + 13 * 3_600_000));
+    await runWorker();
+    const afterDay1 = await messagesOf(ids.A);
+    assert.ok(
+      afterDay1.some(m => m.template_key === 'STUDY_LOG_NUDGE_STUDENT'),
+      'one missed day: student nudged'
+    );
+    assert.ok(!afterDay1.some(m => m.template_key === 'STUDY_LOG_NUDGE_PARENT'), 'a late check does not skip a day');
+
     await setAppTime(new Date(new Date((await nextCheck()).run_at).getTime() + 1000));
     await runWorker();
     assert.ok(
-      (await messagesOf(ids.A)).some(m => m.template_key === 'STUDY_LOG_NUDGE_STUDENT'),
-      'one missed day: student nudged'
+      (await messagesOf(ids.A)).some(m => m.template_key === 'STUDY_LOG_NUDGE_PARENT'),
+      'two missed days: parent nudged'
     );
   });
 
