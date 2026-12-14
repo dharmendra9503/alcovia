@@ -76,6 +76,10 @@ validation: `server/src/modules/settings/settings.schemas.ts`.
 
 - `clock.now()` = real time + `test_clock_offset_seconds` (test mode only). The API
   refreshes the offset per request, the worker per tick. Fast-forward = change the offset.
+- **Reset** (offset back to 0) also moves the recurring jobs back: waiting daily/stuck-send
+  checks planned more than a day ahead are cancelled, finished ones set in the fast-forwarded
+  future give their date keys back, and the next runs are planned from real time. Study nudges
+  already sent for a fast-forwarded date are not sent again for that date (they keep their key).
 - Everything is stored in UTC. Quiet hours are checked in the window's timezone
   (`Asia/Kolkata`). The window is `[start, end)`: 20:00 exactly is outside.
 

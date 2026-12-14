@@ -348,4 +348,39 @@ describe('full student journey (fresh database, real API + worker)', () => {
     );
     assert.equal(audit.action_type, 'PAUSE_AUTOMATION');
   });
+
+  it('clock Reset brings the daily study check back from the fast-forwarded future', async () => {
+    const pendingChecks = () =>
+      rows<{ run_at: Date }>(
+        `SELECT run_at FROM scheduled_jobs WHERE job_type = 'DAILY_ENGAGEMENT_CHECK' AND status = 'PENDING'`
+      );
+    // Fast-forward 10 days: the chain moves on and plans its next run ~10 days from real time.
+    await setAppTime(new Date(clock.now().getTime() + 10 * 86_400_000));
+    await runWorker();
+    const [ahead] = await pendingChecks();
+    assert.ok(new Date(ahead.run_at).getTime() > Date.now() + 5 * 86_400_000, 'planned in the fast-forwarded future');
+
+    assert.equal((await call('POST', '/dev/clock/reset')).status, 200);
+    const after = await pendingChecks();
+    assert.equal(after.length, 1, 'exactly one daily check waiting');
+    const runAt = new Date(after[0].run_at).getTime();
+    // Today's 7 PM if that check has not run yet, otherwise tomorrow's (today's key may be taken).
+    assert.ok(runAt > Date.now() && runAt <= Date.now() + 2 * 86_400_000, 'back within the next two days');
+
+    // Say that check ran while fast-forwarded, then the clock is reset again: its date key is
+    // given back, so the same slot is planned again (it hasn't really happened yet).
+    await sequelize.query(
+      `UPDATE scheduled_jobs SET status = 'DONE' WHERE job_type = 'DAILY_ENGAGEMENT_CHECK' AND status = 'PENDING'`
+    );
+    assert.equal((await call('POST', '/dev/clock/reset')).status, 200);
+    const next = await pendingChecks();
+    assert.equal(next.length, 1, 'a daily check is waiting again');
+    assert.equal(new Date(next[0].run_at).getTime(), runAt, 'the same slot again');
+
+    // And the chain keeps going over dates that already ran while fast-forwarded (15–24 Dec…):
+    await setAppTime(new Date(runAt + 1000));
+    await runWorker();
+    const [following] = await pendingChecks();
+    assert.equal(new Date(following.run_at).getTime() - runAt, 86_400_000, 'the next day is planned too');
+  });
 });

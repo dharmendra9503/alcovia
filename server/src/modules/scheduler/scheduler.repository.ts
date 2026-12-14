@@ -1,7 +1,7 @@
-import { QueryTypes, Transaction, UniqueConstraintError } from 'sequelize';
+import { Op, QueryTypes, Transaction, UniqueConstraintError } from 'sequelize';
 
 import type { Stage } from '@alcovia/shared/stages.ts';
-import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
+import { JOB_STATUSES, JOB_TYPES, type JobType } from '@alcovia/shared/statuses.ts';
 
 import sequelize from '#database/index.ts';
 import { sqlUtc } from '#database/sql.ts';
@@ -37,6 +37,39 @@ export async function scheduleJobs(specs: JobSpec[], transaction: Transaction): 
     }
   }
   return created;
+}
+
+/**
+ * Cancel waiting jobs of these types that are set later than `after`.
+ * Used when the demo clock is reset: recurring jobs planned while time was
+ * fast-forwarded would otherwise wait days in the future.
+ */
+export async function cancelPendingJobsAfter(jobTypes: JobType[], after: Date, reason: string): Promise<number> {
+  const [count] = await ScheduledJob.update(
+    { status: JOB_STATUSES.CANCELLED, last_error: reason },
+    { where: { status: JOB_STATUSES.PENDING, job_type: jobTypes, run_at: { [Op.gt]: after } } }
+  );
+  return count;
+}
+
+/**
+ * Free the dedupe keys of finished jobs of these types set later than `after`
+ * (the demo clock was reset: those runs happened in a future that hasn't come
+ * yet). A daily check is keyed by date; without this, every date that already
+ * ran while fast-forwarded could never be planned again. The old row stays,
+ * its key gets a suffix.
+ */
+export async function releaseDedupeKeysAfter(jobTypes: JobType[], after: Date): Promise<number> {
+  const [result] = await sequelize.query(
+    `UPDATE scheduled_jobs
+        SET dedupe_key = LEFT(CONCAT(dedupe_key, ':released:', id), 191), updated_at = UTC_TIMESTAMP()
+      WHERE job_type IN (:jobTypes)
+        AND status <> :pending
+        AND run_at > :after
+        AND dedupe_key NOT LIKE '%:released:%'`,
+    { replacements: { jobTypes, pending: JOB_STATUSES.PENDING, after: sqlUtc(after) } }
+  );
+  return (result as { affectedRows?: number }).affectedRows ?? 0;
 }
 
 /** When a student leaves a stage, its waiting jobs are no longer needed. Returns how many were cancelled. */

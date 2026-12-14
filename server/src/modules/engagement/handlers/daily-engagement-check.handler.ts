@@ -104,5 +104,11 @@ export async function ensureDailyEngagementCheckScheduled(now: Date): Promise<vo
   });
   if (waiting > 0) return;
   const { check_time } = await getStudyNudgePolicy();
-  await sequelize.transaction(t => scheduleJobs([nextDailyCheck(now, check_time)], t));
+  // One job per IST date (its key). If the next slot's check already ran — the demo
+  // clock was moved back after it — that key is taken: plan the following day instead,
+  // or the chain would silently never come back.
+  for (let day = 0; day < 3; day += 1) {
+    const spec = nextDailyCheck(new Date(now.getTime() + day * 86_400_000), check_time);
+    if ((await sequelize.transaction(t => scheduleJobs([spec], t))) > 0) return;
+  }
 }
