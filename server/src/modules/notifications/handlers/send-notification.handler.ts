@@ -2,7 +2,7 @@ import { addMinutes } from 'date-fns';
 import { UniqueConstraintError } from 'sequelize';
 
 import { DELIVERY_STATUSES, ESCALATION_REASONS, RECIPIENT_TYPES } from '@alcovia/shared/statuses.ts';
-import { CHANNEL_LABELS, RECIPIENT_SHORT_LABELS, statusLabel } from '@alcovia/shared/plain-words.ts';
+import { CHANNEL_LABELS, channelPlan, RECIPIENT_LABELS, statusLabel } from '@alcovia/shared/plain-words.ts';
 
 import { formatInTimeZone } from 'date-fns-tz';
 
@@ -46,14 +46,17 @@ import type { SendNotificationPayload } from '../send-payload.ts';
  *  4. call the provider; 5. ACCEPTED → done; FAILED → retry or fallback job.
  */
 export const sendNotificationHandler: JobHandler = async ({ job, student, now }) => {
-  if (!student) return { status: 'skipped', reason: 'A message job needs a student' };
+  if (!student) return { status: 'skipped', reason: 'Skipped: this message is not linked to a student.' };
   const payload = job.job_payload as unknown as SendNotificationPayload;
   const rootKey = payload.rootKey ?? job.dedupe_key;
   const attempt = payload.attempt ?? 1;
 
   const recipient = await resolveRecipient(student, payload.recipientType);
   if (!recipient)
-    return { status: 'skipped', reason: `Skipped: no ${RECIPIENT_SHORT_LABELS[payload.recipientType]} to send to` };
+    return {
+      status: 'skipped',
+      reason: NO_RECIPIENT[payload.recipientType] ?? 'Skipped: there is no one to send this to.',
+    };
 
   // 1. Quiet hours
   const window = await getQuietHoursFor({ recipientType: recipient.type, parentId: recipient.parentId });
@@ -63,7 +66,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     return {
       status: 'rescheduled',
       runAt,
-      reason: `Waiting till ${formatInTimeZone(runAt, window.timezone, 'h:mm a, d MMM')} (no messages at night)`,
+      reason: `Held because it is outside sending hours (${hourText(window.start)}–${hourText(window.end)}). Will send at ${formatInTimeZone(runAt, window.timezone, 'h:mm a')} on ${formatInTimeZone(runAt, window.timezone, 'd MMM')}.`,
     };
   }
 
@@ -129,7 +132,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
     await markNotificationUnconfirmed(notification.id, `Provider call failed: ${String(error)}`);
     return {
       status: 'done',
-      note: `${CHANNEL_LABELS[channel]}: not sure it was sent, so not sent again`,
+      note: `Not sure whether ${CHANNEL_LABELS[channel]} delivered it. Not sent again, to avoid a duplicate. Staff can check it in Needs attention.`,
     };
   }
 
@@ -147,7 +150,7 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
         raw: { mock: true },
       });
     }
-    return { status: 'done', note: `Sent on ${CHANNEL_LABELS[channel]}` };
+    return { status: 'done', note: `Sent on ${CHANNEL_LABELS[channel]}.` };
   }
 
   const followUp = await sequelize.transaction(async t => {
@@ -166,13 +169,13 @@ export const sendNotificationHandler: JobHandler = async ({ job, student, now })
       t
     );
   });
-  return { status: 'done', note: `${CHANNEL_LABELS[channel]} failed (${result.reason}) · ${followUp}` };
+  return { status: 'done', note: `${CHANNEL_LABELS[channel]} could not deliver it (${result.reason}). ${followUp}` };
 };
 
 /** The job ran before (worker crashed after saving): decide from what was saved, never send blindly. */
 async function handleAlreadySaved(idempotencyKey: string): Promise<JobResult> {
   const existing = await findNotificationByIdempotencyKey(idempotencyKey);
-  if (!existing) return { status: 'done', note: 'Already handled earlier' };
+  if (!existing) return { status: 'done', note: 'Skipped: this message was already handled earlier.' };
   if (
     existing.delivery_status === DELIVERY_STATUSES.SENDING ||
     existing.delivery_status === DELIVERY_STATUSES.PENDING
@@ -180,12 +183,12 @@ async function handleAlreadySaved(idempotencyKey: string): Promise<JobResult> {
     await markNotificationUnconfirmed(existing.id, 'Worker stopped mid-send; outcome unknown');
     return {
       status: 'done',
-      note: 'Not sure it was sent, so not sent again',
+      note: 'Not sure whether this message went out. Not sent again, to avoid a duplicate. Staff can check it in Needs attention.',
     };
   }
   return {
     status: 'done',
-    note: `Already done earlier (${statusLabel(existing.delivery_status, 'message').toLowerCase()})`,
+    note: `Skipped: this message was already sent earlier (${statusLabel(existing.delivery_status, 'message').toLowerCase()}).`,
   };
 }
 
@@ -203,13 +206,13 @@ async function noChannelLeft(
     if (await wasGroupDelivered(payload.groupKey)) {
       return {
         status: 'done',
-        note: 'This channel failed, but the message reached them another way',
+        note: 'No channel worked for this contact, but the person already got the message another way (for example by email).',
       };
     }
     if (await hasOtherActiveGroupJobs(payload.groupKey, jobId)) {
       return {
         status: 'done',
-        note: 'This channel failed; still trying the other way',
+        note: 'No channel worked for this contact. Still trying their other contact (phone or email).',
       };
     }
   }
@@ -227,11 +230,28 @@ async function noChannelLeft(
     });
     return {
       status: 'done',
-      note: created ? 'All channels failed · CRO alerted' : 'All channels failed · CRO already alerted',
+      note: created
+        ? 'Could not reach them on any channel. The CRO has been alerted to step in.'
+        : 'Could not reach them on any channel. The CRO had already been alerted.',
     };
   }
   return {
     status: 'skipped',
-    reason: `Skipped: no working ${order.map(channel => CHANNEL_LABELS[channel]).join(' / ')} for ${RECIPIENT_SHORT_LABELS[payload.recipientType]?.toLowerCase()}`,
+    reason: `Skipped: ${RECIPIENT_LABELS[payload.recipientType] ?? 'this person'} has no working contact (tried ${channelPlan(order)}).`,
   };
+}
+
+/** Why a message has no one to go to, per person. */
+const NO_RECIPIENT: Record<string, string> = {
+  PARENT: 'Skipped: there is no parent contact on file.',
+  STUDENT: 'Skipped: no student mobile number was given on the form.',
+  CRO: 'Skipped: no CRO is assigned to this student.',
+};
+
+/** "08:00" → "8 AM", "20:30" → "8:30 PM". */
+function hourText(time: string): string {
+  const [hours, minutes] = time.split(':').map(Number);
+  const suffix = hours < 12 ? 'AM' : 'PM';
+  const hour12 = hours % 12 === 0 ? 12 : hours % 12;
+  return minutes ? `${hour12}:${String(minutes).padStart(2, '0')} ${suffix}` : `${hour12} ${suffix}`;
 }

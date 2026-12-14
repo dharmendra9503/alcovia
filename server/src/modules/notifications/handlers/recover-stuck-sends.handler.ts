@@ -54,7 +54,10 @@ export const recoverStuckSendsHandler: JobHandler = async ({ job, now }) => {
   );
   return {
     status: 'done',
-    note: stuck.length === 0 ? 'None found' : `${stuck.length} found · marked not confirmed`,
+    note:
+      stuck.length === 0
+        ? 'No stuck messages found.'
+        : `Found ${stuck.length} message${stuck.length === 1 ? '' : 's'} stuck while sending. Marked “Not confirmed” for staff to check.`,
   };
 };
 

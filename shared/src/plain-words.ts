@@ -139,14 +139,29 @@ const STILL_WAITING: Partial<Record<Stage, string>> = {
   IN_APP_ONBOARDING: 'Questions not finished yet',
 };
 
-/** ["WHATSAPP","SMS"] → "WhatsApp → SMS" (the order channels are tried). */
-export function channelFlow(channels: readonly string[]): string {
-  return channels.map(channel => CHANNEL_LABELS[channel] ?? channel).join(' → ');
+/**
+ * Which channel is used, in words: the first one, and the backups only if it fails.
+ *   ["WHATSAPP"] → "WhatsApp"
+ *   ["WHATSAPP","SMS"] → "WhatsApp, or SMS if that fails"
+ *   ["WHATSAPP","SMS","EMAIL"] → "WhatsApp, then SMS, then email if those fail"
+ */
+export function channelPlan(channels: readonly string[]): string {
+  const names = channels.map(channel => (channel === 'EMAIL' ? 'email' : (CHANNEL_LABELS[channel] ?? channel)));
+  if (names.length <= 1) return CHANNEL_LABELS[channels[0] ?? ''] ?? names[0] ?? '';
+  if (names.length === 2) return `${names[0]}, or ${names[1]} if that fails`;
+  return `${names.slice(0, -1).join(', then ')}, then ${names[names.length - 1]} if those fail`;
+}
+
+/** "the parent and the CRO" — a list of people for a sentence. */
+export function peopleList(recipientTypes: readonly string[]): string {
+  const people = recipientTypes.map(type => RECIPIENT_LABELS[type] ?? 'someone');
+  if (people.length <= 1) return people[0] ?? 'no one';
+  return `${people.slice(0, -1).join(', ')} and ${people[people.length - 1]}`;
 }
 
 /**
  * A short label for a job, read at a glance: who · what (how).
- *   "Parent · Form link (WhatsApp → SMS)", "Reminder 2 of 3 · Form not filled yet".
+ *   "Parent · Form link (WhatsApp, or SMS if that fails)", "Reminder 2 of 3 · Form not filled yet".
  * `maxReminders` (from the reminder policy) adds "of 3", and turns the run after
  * the last reminder into "No reply → CRO takes over".
  */
@@ -172,9 +187,9 @@ export function describeJob(
     case 'RETRY_NOTIFICATION': {
       const who = RECIPIENT_SHORT_LABELS[p.recipientType ?? ''] ?? 'Someone';
       const what = MESSAGE_NAMES[p.templateKey ?? ''] ?? 'Message';
-      if (p.fallbackForNotificationId) return `${who} · ${what} · next channel`;
-      if ((p.attempt ?? 1) > 1) return `${who} · ${what} · retry ${p.attempt}`;
-      return `${who} · ${what}${p.channels?.length ? ` (${channelFlow(p.channels)})` : ''}`;
+      if (p.fallbackForNotificationId) return `${who} · ${what} (on the next channel)`;
+      if ((p.attempt ?? 1) > 1) return `${who} · ${what} (try ${p.attempt})`;
+      return `${who} · ${what}${p.channels?.length ? ` (${channelPlan(p.channels)})` : ''}`;
     }
     case 'ESCALATE_TO_CRO':
       return 'CRO takes over';

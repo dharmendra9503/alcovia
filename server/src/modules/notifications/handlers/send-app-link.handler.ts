@@ -12,7 +12,7 @@ import { fanOutFirstMessage } from '../first-message.ts';
  * the parent's message (A56).
  */
 export const sendAppLinkHandler: JobHandler = async ({ job, student, now }) => {
-  if (!student) return { status: 'skipped', reason: 'No student' };
+  if (!student) return { status: 'skipped', reason: 'Skipped: student not found.' };
   return fanOutFirstMessage({
     job,
     student,

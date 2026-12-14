@@ -48,8 +48,8 @@ const templates: TemplateDefinition[] = [
   {
     key: TEMPLATE_KEYS.CRO_STAGE_REMINDER,
     channels: ALL,
-    text: 'Reminder {{reminder_number}} sent for {{student_name}} ({{stage_label}}). Still waiting.',
-    emailSubject: 'Reminder {{reminder_number}} sent for {{student_name}}',
+    text: 'For your info: reminder {{reminder_number}} was sent for {{student_name}}, who is still at "{{stage_label}}". No action needed yet. We will alert you if they do not respond.',
+    emailSubject: 'For your info: reminder {{reminder_number}} sent for {{student_name}}',
   },
   {
     key: TEMPLATE_KEYS.APP_LINK,
@@ -66,7 +66,7 @@ const templates: TemplateDefinition[] = [
   {
     key: TEMPLATE_KEYS.APP_LINK_STUDENT,
     channels: PHONE_ONLY,
-    text: 'Hi {{student_name}}, welcome to Alcovia! Download the app and log in with this number: {{app_link}}',
+    text: 'Hi {{student_name}}, welcome to Alcovia! Download the app here: {{app_link}} Then log in with this mobile number.',
     emailSubject: 'Your Alcovia app',
   },
   {
@@ -84,7 +84,7 @@ const templates: TemplateDefinition[] = [
   {
     key: TEMPLATE_KEYS.CRO_ESCALATION,
     channels: ALL,
-    text: 'Action needed for {{student_name}}: {{escalation_reason}}. Open the admin panel for details.',
+    text: 'Action needed for {{student_name}}: {{escalation_reason}}. Please contact the family. Details are in the admin panel under Needs attention.',
     emailSubject: 'Action needed: {{student_name}}',
   },
   {
@@ -96,8 +96,8 @@ const templates: TemplateDefinition[] = [
   {
     key: TEMPLATE_KEYS.STUDY_LOG_NUDGE_PARENT,
     channels: ALL,
-    text: "Hi {{parent_name}}, {{student_name}} hasn't logged any study for 2 days. A gentle nudge may help!",
-    emailSubject: "{{student_name}} hasn't logged study for 2 days",
+    text: "Hi {{parent_name}}, {{student_name}} hasn't logged any study in the Alcovia app for {{missed_days}} days. A gentle reminder from you may help!",
+    emailSubject: "{{student_name}} hasn't logged study for {{missed_days}} days",
   },
 ];
 
