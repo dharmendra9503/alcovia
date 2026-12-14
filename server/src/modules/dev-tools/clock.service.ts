@@ -9,6 +9,9 @@ import { JOB_STATUSES, JOB_TYPES } from '@alcovia/shared/statuses.ts';
 import { clock } from '#core/clock.ts';
 import { ScheduledJob, Student } from '#models/index.ts';
 import type { ScheduledJobModel } from '#models/ScheduledJob.ts';
+import { ensureDailyEngagementCheckScheduled } from '#modules/engagement/handlers/daily-engagement-check.handler.ts';
+import { ensureRecoverStuckSendsScheduled } from '#modules/notifications/handlers/recover-stuck-sends.handler.ts';
+import { cancelPendingJobsAfter, releaseDedupeKeysAfter } from '#modules/scheduler/scheduler.repository.ts';
 import { setSetting } from '#modules/settings/settings.service.ts';
 
 /**
@@ -82,6 +85,25 @@ export async function advanceClockToNextJob(staffId: number) {
   return setOffset(clock.offsetSeconds() + (next.getTime() - now.getTime()) / 1000 + 1, staffId);
 }
 
-export function resetClock(staffId: number) {
-  return setOffset(0, staffId);
+/**
+ * Back to real time. Recurring system jobs (daily study check, stuck-send check)
+ * planned while the clock was fast-forwarded would otherwise wait days ahead —
+ * no study check would run until then. Move them back to the right time.
+ */
+export async function resetClock(staffId: number) {
+  await setOffset(0, staffId);
+  const now = clock.now();
+  const recurring = [JOB_TYPES.DAILY_ENGAGEMENT_CHECK, JOB_TYPES.RECOVER_STUCK_SENDS];
+  // 1. Waiting runs planned too far ahead → cancelled.
+  await cancelPendingJobsAfter(
+    recurring,
+    new Date(now.getTime() + 86_400_000 + 60_000),
+    'Moved back: the demo clock was reset'
+  );
+  // 2. Runs that already happened in the fast-forwarded future give their date keys back.
+  await releaseDedupeKeysAfter(recurring, now);
+  // 3. Plan the next ones from real time.
+  await ensureRecoverStuckSendsScheduled(now);
+  await ensureDailyEngagementCheckScheduled(now);
+  return getClockState();
 }
