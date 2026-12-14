@@ -254,9 +254,13 @@ export function describeSettingValue(key: string, value: unknown): string {
             `${CHANNEL_LABELS[channel] ?? channel} ${mode === 'none' ? 'works' : `${String(mode)} failure`}`
         )
         .join(', ');
-    default: {
-      const text = JSON.stringify(value);
-      return text.length > 80 ? `${text.slice(0, 80)}…` : text;
+    case 'test_clock_offset_seconds': {
+      const hours = Math.round(Number(value) / 3600);
+      if (!hours) return 'real time';
+      const days = Math.floor(hours / 24);
+      return `${days ? `${days} d ` : ''}${hours % 24 ? `${hours % 24} h ` : ''}ahead`.trim();
     }
+    default:
+      return 'changed';
   }
 }

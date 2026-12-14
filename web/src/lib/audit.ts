@@ -1,5 +1,5 @@
 import type { AuditEntry } from '@alcovia/shared/api-types.ts';
-import { describeSettingValue, MESSAGE_TYPE_LABELS, SETTING_LABELS } from '@alcovia/shared/plain-words.ts';
+import { describeJob, describeSettingValue, MESSAGE_TYPE_LABELS, SETTING_LABELS } from '@alcovia/shared/plain-words.ts';
 import { STAGE_LABELS, isStage } from '@alcovia/shared/stages.ts';
 
 /** Plain words for audit action types. */
@@ -20,12 +20,8 @@ export const AUDIT_ACTION_LABELS: Record<string, string> = {
 };
 
 const stage = (value: unknown) => (isStage(value) ? STAGE_LABELS[value] : String(value));
-const short = (value: unknown) => {
-  const text = JSON.stringify(value);
-  return text.length > 80 ? `${text.slice(0, 80)}…` : text;
-};
 
-/** One line explaining an audit entry's details. */
+/** One line explaining an audit entry's details, in plain words. Never raw data: unknown details show nothing. */
 export function describeAuditEntry(entry: AuditEntry): string {
   const d = entry.details as Record<string, unknown>;
   switch (entry.actionType) {
@@ -42,12 +38,27 @@ export function describeAuditEntry(entry: AuditEntry): string {
     case 'PUBLISH_QUESTION_SET':
       return `version ${d.version} (${d.questionCount} questions)`;
     case 'REASSIGN_CRO':
-      return d.toCroName ? `${d.fromCroName ?? 'unassigned'} → ${d.toCroName}` : short(d);
+      return d.toCroName ? `${d.fromCroName ?? 'unassigned'} → ${d.toCroName}` : '';
     case 'CONFIRM_MESSAGE':
       return d.wasDelivered ? 'was delivered' : 'was NOT delivered';
     case 'MANUAL_RESEND':
       return MESSAGE_TYPE_LABELS[String(d.templateKey)] ?? 'a message';
+    case 'GRANT_TRIAL':
+      return d.studentName ? `Trial for ${String(d.studentName)}` : '';
+    case 'RETRY_JOB':
+      return d.jobType
+        ? `Ran again: ${RETRIED_JOB_LABELS[String(d.jobType)] ?? describeJob(String(d.jobType), null)}`
+        : '';
+    case 'UPDATE_TEMPLATE':
+      return d.templateKey ? `Message: ${MESSAGE_TYPE_LABELS[String(d.templateKey)] ?? 'a message'}` : '';
     default:
-      return short(d);
+      return '';
   }
 }
+
+/** A retried job, said simply (the payload is not in the audit entry). */
+const RETRIED_JOB_LABELS: Record<string, string> = {
+  SEND_NOTIFICATION: 'a failed message',
+  RETRY_NOTIFICATION: 'a failed message',
+  STAGE_REMINDER: 'a failed reminder',
+};
