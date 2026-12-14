@@ -1,6 +1,6 @@
 import { JOB_TYPES, type RecipientType } from '@alcovia/shared/statuses.ts';
 import type { Stage } from '@alcovia/shared/stages.ts';
-import { RECIPIENT_SHORT_LABELS } from '@alcovia/shared/plain-words.ts';
+import { peopleList } from '@alcovia/shared/plain-words.ts';
 
 import sequelize from '#database/index.ts';
 import { findOpenEscalation } from '#modules/escalations/escalations.repository.ts';
@@ -23,18 +23,22 @@ import { scheduleJobs } from '../scheduler.repository.ts';
  * out: open a CRO escalation instead (A73) — reminders then stop (A74).
  */
 export const stageReminderHandler: JobHandler = async ({ job, student, now }) => {
-  if (!student) return { status: 'skipped', reason: 'No student' };
+  if (!student) return { status: 'skipped', reason: 'Skipped: student not found.' };
   const { stage, reminderNumber } = job.job_payload as { stage: Stage; reminderNumber: number };
   const policy = await getReminderPolicy(stage);
-  if (!policy) return { status: 'skipped', reason: 'Skipped: no reminders set for this step' };
+  if (!policy)
+    return { status: 'skipped', reason: 'Skipped: reminders are turned off for this step (Settings → Reminders).' };
 
   const reason = ESCALATION_REASON_FOR_STAGE[stage];
   if (reason && (await sequelize.transaction(t => findOpenEscalation(student.id, reason, t)))) {
-    return { status: 'skipped', reason: 'Skipped: the CRO has taken over' };
+    return {
+      status: 'skipped',
+      reason: 'Skipped: the CRO is already handling this student, so no more automatic reminders.',
+    };
   }
 
   if (reminderNumber > policy.max_reminders) {
-    if (!reason) return { status: 'done', note: 'Reminders finished' };
+    if (!reason) return { status: 'done', note: 'All reminders have been sent.' };
     const { created } = await openEscalation({
       studentId: student.id,
       reason,
@@ -43,8 +47,8 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
     return {
       status: 'done',
       note: created
-        ? `No reply after ${policy.max_reminders} reminders · CRO alerted`
-        : `No reply after ${policy.max_reminders} reminders · CRO already alerted`,
+        ? `No reply after ${policy.max_reminders} reminders. The CRO has been alerted to step in.`
+        : `No reply after ${policy.max_reminders} reminders. The CRO had already been alerted.`,
     };
   }
 
@@ -88,6 +92,6 @@ export const stageReminderHandler: JobHandler = async ({ job, student, now }) =>
   await sequelize.transaction(t => scheduleJobs([...sends, ...chainFromHere], t));
   return {
     status: 'done',
-    note: `Sending to ${sends.map(send => RECIPIENT_SHORT_LABELS[(send.payload as { recipientType: string }).recipientType]).join(' + ') || 'no one'}`,
+    note: `Created reminder messages for ${peopleList(sends.map(send => (send.payload as { recipientType: string }).recipientType))}. Each one is listed separately with its own send time.`,
   };
 };

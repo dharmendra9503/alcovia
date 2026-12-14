@@ -292,7 +292,7 @@ export async function retryFailedJob(jobId: number, staffId: number) {
         status: JOB_STATUSES.PENDING,
         run_at: clock.now(),
         attempt_count: 0,
-        last_error: `Retried by staff #${staffId}`,
+        last_error: 'Retried by a staff member.',
       },
       { transaction: t }
     );
@@ -322,8 +322,11 @@ export async function confirmUnconfirmedMessage(notificationId: number, staffId:
       throw conflict('This message is not unconfirmed.');
     await notification.update(
       wasDelivered
-        ? { delivery_status: DELIVERY_STATUSES.DELIVERED, failure_reason: `Confirmed delivered by staff #${staffId}` }
-        : { delivery_status: DELIVERY_STATUSES.FAILED, failure_reason: `Confirmed NOT delivered by staff #${staffId}` },
+        ? { delivery_status: DELIVERY_STATUSES.DELIVERED, failure_reason: 'A staff member confirmed it was delivered.' }
+        : {
+            delivery_status: DELIVERY_STATUSES.FAILED,
+            failure_reason: 'A staff member confirmed it was NOT delivered.',
+          },
       { transaction: t }
     );
     await audit(

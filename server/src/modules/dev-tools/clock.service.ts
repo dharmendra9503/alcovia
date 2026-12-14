@@ -98,7 +98,7 @@ export async function resetClock(staffId: number) {
   await cancelPendingJobsAfter(
     recurring,
     new Date(now.getTime() + 86_400_000 + 60_000),
-    'Moved back: the demo clock was reset'
+    'Cancelled: the demo clock was reset, so this was planned again for the right time.'
   );
   // 2. Runs that already happened in the fast-forwarded future give their date keys back.
   await releaseDedupeKeysAfter(recurring, now);

@@ -108,7 +108,7 @@ export async function resolveEscalationsForLeftStage(
     {
       studentId: values.studentId,
       reason: values.reason,
-      note: `Resolved automatically: the student moved on to ${values.toStageLabel}`,
+      note: `Resolved automatically: the student moved on to “${values.toStageLabel}”.`,
       resolvedAt: clock.now(),
     },
     transaction

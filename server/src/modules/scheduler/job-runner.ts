@@ -2,6 +2,7 @@ import { addMinutes } from 'date-fns';
 
 import { STAGES } from '@alcovia/shared/stages.ts';
 import { SETTING_KEYS } from '@alcovia/shared/settings.ts';
+import { stageLabel } from '@alcovia/shared/plain-words.ts';
 
 import { config } from '#config/env.config.ts';
 import { clock } from '#core/clock.ts';
@@ -42,7 +43,10 @@ export async function runJob(job: ScheduledJobModel): Promise<void> {
     // A crashed worker can leave a job RUNNING; after the lock expires it is claimed again.
     // If that keeps happening, stop instead of looping forever.
     if (job.attempt_count > job.max_attempts) {
-      await markJobFailed(job.id, `Stopped after ${job.max_attempts} tries`);
+      await markJobFailed(
+        job.id,
+        `Failed after ${job.max_attempts} tries. Shown in Needs attention for staff to check.`
+      );
       logger.error('job.failed', { ...log, reason: 'too many attempts' });
       return;
     }
@@ -58,12 +62,13 @@ export async function runJob(job: ScheduledJobModel): Promise<void> {
     let student = null;
     if (job.student_id !== null) {
       student = await Student.findByPk(job.student_id);
-      if (!student) return void (await markJobCancelled(job.id, 'Student not found'));
-      if (student.current_stage === STAGES.CLOSED) return void (await markJobCancelled(job.id, 'Student is closed'));
+      if (!student) return void (await markJobCancelled(job.id, 'Cancelled: student not found.'));
+      if (student.current_stage === STAGES.CLOSED)
+        return void (await markJobCancelled(job.id, 'Cancelled: this student has been closed.'));
       if (job.expected_student_stage && student.current_stage !== job.expected_student_stage) {
         return void (await markJobCancelled(
           job.id,
-          `Student moved on to ${student.current_stage} (job was for ${job.expected_student_stage})`
+          `Cancelled: no longer needed, because the student has moved on to “${stageLabel(student.current_stage)}”.`
         ));
       }
     }

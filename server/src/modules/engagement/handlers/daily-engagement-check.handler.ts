@@ -64,6 +64,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
       const payload: SendNotificationPayload = {
         templateKey: toParent ? TEMPLATE_KEYS.STUDY_LOG_NUDGE_PARENT : TEMPLATE_KEYS.STUDY_LOG_NUDGE_STUDENT,
         recipientType: toParent ? RECIPIENT_TYPES.PARENT : RECIPIENT_TYPES.STUDENT,
+        variables: { missed_days: missedDays },
       };
       sends.push({
         jobType: JOB_TYPES.SEND_NOTIFICATION,
@@ -81,7 +82,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
   logger.info('engagement.daily_check', { today, students: students.length, ...counts });
   return {
     status: 'done',
-    note: `${students.length} checked · ${counts.nudge_student} reminded · ${counts.nudge_parent} parents told · ${counts.escalate} to CRO`,
+    note: `Checked ${students.length} active student${students.length === 1 ? '' : 's'}: ${counts.nudge_student} reminded to log study, ${counts.nudge_parent} parent${counts.nudge_parent === 1 ? '' : 's'} told, ${counts.escalate} passed to the CRO.`,
   };
 };
 

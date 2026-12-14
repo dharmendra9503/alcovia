@@ -1,4 +1,4 @@
-import { channelFlow } from '@alcovia/shared/plain-words.ts';
+import { channelPlan } from '@alcovia/shared/plain-words.ts';
 import type { Stage } from '@alcovia/shared/stages.ts';
 import {
   CHANNELS,
@@ -80,13 +80,17 @@ export async function fanOutFirstMessage(values: {
   );
   return {
     status: 'done',
-    note: `Sending to ${parts.map(part => partLabel(part.name, part.channels)).join(' + ')}`,
+    note: `Created ${parts.length} message${parts.length === 1 ? '' : 's'}: ${listWords(parts.map(part => `one to ${partLabel(part.name, part.channels)}`))}.`,
   };
 }
 
-/** "parent-phone" → "Parent phone (WhatsApp → SMS)"; "student-email" → "Student email". */
+/** "parent-phone" → "the parent’s phone (WhatsApp, or SMS if that fails)"; "parent-email" → "the parent’s email". */
 function partLabel(name: string, channels: readonly string[]): string {
   const [who, kind] = name.split('-');
-  const person = who.charAt(0).toUpperCase() + who.slice(1);
-  return kind === 'email' ? `${person} email` : `${person} phone (${channelFlow(channels)})`;
+  return kind === 'email' ? `the ${who}’s email` : `the ${who}’s phone (${channelPlan(channels)})`;
+}
+
+/** ["a","b","c"] → "a, b and c". */
+function listWords(items: string[]): string {
+  return items.length <= 1 ? (items[0] ?? '') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 }

@@ -58,11 +58,14 @@ const text = (value: unknown): string => (typeof value === 'string' ? value.trim
 export function parseRazorpayEvent(body: unknown): ParsedRazorpayEvent {
   const event = (body ?? {}) as RazorpayWebhookBody;
   if (event.event !== RAZORPAY_ENROLLMENT_EVENT) {
-    return { kind: 'ignore', reason: `Event ${event.event ?? '(none)'} does not start onboarding` };
+    return {
+      kind: 'ignore',
+      reason: `Ignored: this Razorpay event (${event.event ?? 'unknown'}) does not start onboarding. Only a captured payment does.`,
+    };
   }
   const payment = event.payload?.payment?.entity;
   const paymentId = text(payment?.id);
-  if (!payment || !paymentId) return { kind: 'ignore', reason: 'Payment id missing' };
+  if (!payment || !paymentId) return { kind: 'ignore', reason: 'Ignored: the payment ID is missing.' };
 
   // Razorpay sends notes as {} when set, or [] when empty.
   const notes = payment.notes && !Array.isArray(payment.notes) ? payment.notes : {};

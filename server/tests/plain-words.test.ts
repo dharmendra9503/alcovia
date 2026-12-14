@@ -1,7 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { describeJob, describeSettingValue, statusLabel } from '@alcovia/shared/plain-words.ts';
+import {
+  channelPlan,
+  describeJob,
+  describeSettingValue,
+  peopleList,
+  statusLabel,
+} from '@alcovia/shared/plain-words.ts';
 
 describe('plain words for staff', () => {
   it('labels a reminder with its number and what is still missing', () => {
@@ -28,18 +34,29 @@ describe('plain words for staff', () => {
       recipientType: 'PARENT',
       channels: ['WHATSAPP', 'SMS'],
     });
-    assert.equal(text, 'Parent · Form link (WhatsApp → SMS)');
+    assert.equal(text, 'Parent · Form link (WhatsApp, or SMS if that fails)');
   });
 
   it('describes retries and fallbacks', () => {
     const retry = describeJob('RETRY_NOTIFICATION', { templateKey: 'APP_LINK', recipientType: 'STUDENT', attempt: 2 });
-    assert.equal(retry, 'Student · App link · retry 2');
+    assert.equal(retry, 'Student · App link (try 2)');
     const fallback = describeJob('SEND_NOTIFICATION', {
       templateKey: 'APP_LINK',
       recipientType: 'PARENT',
       fallbackForNotificationId: 7,
     });
-    assert.equal(fallback, 'Parent · App link · next channel');
+    assert.equal(fallback, 'Parent · App link (on the next channel)');
+  });
+
+  it('explains channels as "first, and the backups only if it fails"', () => {
+    assert.equal(channelPlan(['WHATSAPP']), 'WhatsApp');
+    assert.equal(channelPlan(['WHATSAPP', 'SMS']), 'WhatsApp, or SMS if that fails');
+    assert.equal(channelPlan(['WHATSAPP', 'SMS', 'EMAIL']), 'WhatsApp, then SMS, then email if those fail');
+  });
+
+  it('lists people for a sentence', () => {
+    assert.equal(peopleList(['PARENT', 'CRO']), 'the parent and the CRO');
+    assert.equal(peopleList(['PARENT', 'STUDENT', 'CRO']), 'the parent, the student and the CRO');
   });
 
   it('never shows a raw key, even for an unknown job type', () => {
