@@ -6,13 +6,13 @@ code-level map of that design.
 
 ## 1. The pieces
 
-| Piece | Where | Job |
-|---|---|---|
-| API server | `server/src/api.ts` | Receives webhooks (Razorpay, provider status) and requests (admin panel, parent form, student app). Saves to MySQL and schedules jobs. **Never sends messages.** |
-| Job worker | `server/src/worker.ts` | Every few seconds claims due jobs (`SELECT … FOR UPDATE SKIP LOCKED`) and runs them: sending messages, reminders, escalations, reconciliation. |
-| MySQL | `server/src/database/` | Single source of truth. Restart-safe: every pending thing is a row. |
-| Web app | `web/` | Admin panel, parent form (`/onboard/:token`), demo simulators. |
-| Shared | `shared/src/` | Stages, statuses, setting shapes, API types used by both sides. |
+| Piece      | Where                  | Job                                                                                                                                                              |
+| ---------- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| API server | `server/src/api.ts`    | Receives webhooks (Razorpay, provider status) and requests (admin panel, parent form, student app). Saves to MySQL and schedules jobs. **Never sends messages.** |
+| Job worker | `server/src/worker.ts` | Every few seconds claims due jobs (`SELECT … FOR UPDATE SKIP LOCKED`) and runs them: sending messages, reminders, escalations, reconciliation.                   |
+| MySQL      | `server/src/database/` | Single source of truth. Restart-safe: every pending thing is a row.                                                                                              |
+| Web app    | `web/`                 | Admin panel, parent form (`/onboard/:token`), demo simulators.                                                                                                   |
+| Shared     | `shared/src/`          | Stages, statuses, setting shapes, API types used by both sides.                                                                                                  |
 
 ```
 Razorpay ──webhook──▶ API ──▶ MySQL ◀── Worker ──▶ SMS / WhatsApp / Email providers
@@ -41,33 +41,33 @@ Import aliases (`server/package.json` → `imports`): `#config/*`, `#core/*`,
 
 ## 3. Modules (built phase by phase)
 
-| Module | Responsibility | Phase |
-|---|---|---|
-| `system` | Health check | 1 ✅ |
-| `settings` | Read / validate / write `system_settings` | 1 ✅ |
-| `enrollment` | Razorpay webhook (signature check), grant trial, `enroll()`; payment reconciliation in Phase 3 | 2 ✅ |
-| `students` | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail | 2 ✅ |
-| `parent-form` | Secure links (2 ✅); public view + submit: one transaction saves answers, closes the link, sets the student phone and moves the stage (4 ✅) | 2 / 4 |
-| `scheduler` | Create jobs, claim with SKIP LOCKED (`claimDueJobs`), `runJob` safety checks and retries, handler registry (Phase 3 ✅); `getReminderPolicy()` | 3 |
-| `notifications` | Send handler (save before send), retry and fallback jobs, delivery status, mock providers, stuck-send recovery, `getChannelOrder()` | 3 ✅ |
-| `templates` | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots | 3 ✅ |
-| `escalations` | `openEscalation()`: one OPEN per student and reason, CRO alert job | 3 ✅ |
-| `student-app` | App link (signed, no table), download page tap → `app_downloaded_at`, student login (first login → stage 4), student bearer token | 4 ✅ |
-| `onboarding-questions` | Student side: next question, answer (checked, pruned), finish → ACTIVE. Admin side: versions, one draft at a time, save, publish (blocked by `validateQuestionSet`), audit. Rule engine is pure in `shared/src/question-rules.ts` | 5 ✅ |
-| `admin` | Pipeline (count per stage, waiting over a day, escalated, paused) and Needs attention (open/overdue escalations, failed jobs, unconfirmed messages, failed enrollments), per CRO (6 ✅). Staff actions (`staff-actions.service.ts`): pause / resume, resend, move forward one stage, close, reassign CRO, resolve escalation, retry failed job, confirm an unconfirmed message — each change and its `staff_audit_log` row in one transaction (6 ✅). Settings page (`PUT /api/admin/settings/:key`: zod-checked, audited old → new, applies to the next job) and audit log (6 ✅) | 6 |
-| `auth` | Staff login (httpOnly cookie), `requireStaff` middleware | 2 ✅ |
-| `engagement` | Study logs (app API), daily 7 PM check (`DAILY_ENGAGEMENT_CHECK`), Study habit on the student page; rule is pure in `shared/src/engagement-rules.ts` (7 ✅). Sessions: tables only | 7 |
-| `dev-tools` | Razorpay payment simulator (2 ✅), fast-forward clock and provider failure switches and status simulation (3 ✅), student-app simulator later; test mode only | 2+ |
+| Module                 | Responsibility                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | Phase |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- |
+| `system`               | Health check                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 1 ✅  |
+| `settings`             | Read / validate / write `system_settings`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | 1 ✅  |
+| `enrollment`           | Razorpay webhook (signature check), grant trial, `enroll()`; payment reconciliation in Phase 3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 2 ✅  |
+| `students`             | `startOnboarding()`, `moveStudentToStage()`, stage entry jobs, CRO assignment, admin list/detail                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 2 ✅  |
+| `parent-form`          | Secure links (2 ✅); public view + submit: one transaction saves answers, closes the link, sets the student phone and moves the stage (4 ✅)                                                                                                                                                                                                                                                                                                                                                                                                                                       | 2 / 4 |
+| `scheduler`            | Create jobs, claim with SKIP LOCKED (`claimDueJobs`), `runJob` safety checks and retries, handler registry (Phase 3 ✅); `getReminderPolicy()`                                                                                                                                                                                                                                                                                                                                                                                                                                     | 3     |
+| `notifications`        | Send handler (save before send), retry and fallback jobs, delivery status, mock providers, stuck-send recovery, `getChannelOrder()`                                                                                                                                                                                                                                                                                                                                                                                                                                                | 3 ✅  |
+| `templates`            | Fill `{{placeholders}}` (missing value = error), per-channel rendering, SMS parts, WhatsApp slots                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 3 ✅  |
+| `escalations`          | `openEscalation()`: one OPEN per student and reason, CRO alert job                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 3 ✅  |
+| `student-app`          | App link (signed, no table), download page tap → `app_downloaded_at`, student login (first login → stage 4), student bearer token                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 4 ✅  |
+| `onboarding-questions` | Student side: next question, answer (checked, pruned), finish → ACTIVE. Admin side: versions, one draft at a time, save, publish (blocked by `validateQuestionSet`), audit. Rule engine is pure in `shared/src/question-rules.ts`                                                                                                                                                                                                                                                                                                                                                  | 5 ✅  |
+| `admin`                | Pipeline (count per stage, waiting over a day, escalated, paused) and Needs attention (open/overdue escalations, failed jobs, unconfirmed messages, failed enrollments), per CRO (6 ✅). Staff actions (`staff-actions.service.ts`): pause / resume, resend, move forward one stage, close, reassign CRO, resolve escalation, retry failed job, confirm an unconfirmed message — each change and its `staff_audit_log` row in one transaction (6 ✅). Settings page (`PUT /api/admin/settings/:key`: zod-checked, audited old → new, applies to the next job) and audit log (6 ✅) | 6     |
+| `auth`                 | Staff login (httpOnly cookie), `requireStaff` middleware                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 2 ✅  |
+| `engagement`           | Study logs (app API), daily 7 PM check (`DAILY_ENGAGEMENT_CHECK`), Study habit on the student page; rule is pure in `shared/src/engagement-rules.ts` (7 ✅). Sessions: tables only                                                                                                                                                                                                                                                                                                                                                                                                 | 7     |
+| `dev-tools`            | Razorpay payment simulator (2 ✅), fast-forward clock and provider failure switches and status simulation (3 ✅), student-app simulator later; test mode only                                                                                                                                                                                                                                                                                                                                                                                                                      | 2+    |
 
 ## 4. Policy functions — one rule, one place
 
-| Rule | Function | File |
-|---|---|---|
-| Interval, max reminders, recipients per stage | `getReminderPolicy(stage)` | `modules/scheduler/reminder-policy.ts` ✅ |
-| Which allowed-hours window applies to a person | `getQuietHoursFor(recipient)` | `core/quiet-hours.ts` ✅ |
-| Move a time into a window (pure) | `nextAllowedTime(time, window)` | `core/quiet-hours.ts` ✅ |
-| Channel order for a message | `getChannelOrder(recipientType, messageType)` | `modules/notifications/channel-policy.ts` ✅ |
-| Stage list and allowed moves | `STAGES`, `ALLOWED_MOVES`, `canMove()` | `shared/src/stages.ts` ✅ |
+| Rule                                           | Function                                      | File                                         |
+| ---------------------------------------------- | --------------------------------------------- | -------------------------------------------- |
+| Interval, max reminders, recipients per stage  | `getReminderPolicy(stage)`                    | `modules/scheduler/reminder-policy.ts` ✅    |
+| Which allowed-hours window applies to a person | `getQuietHoursFor(recipient)`                 | `core/quiet-hours.ts` ✅                     |
+| Move a time into a window (pure)               | `nextAllowedTime(time, window)`               | `core/quiet-hours.ts` ✅                     |
+| Channel order for a message                    | `getChannelOrder(recipientType, messageType)` | `modules/notifications/channel-policy.ts` ✅ |
+| Stage list and allowed moves                   | `STAGES`, `ALLOWED_MOVES`, `canMove()`        | `shared/src/stages.ts` ✅                    |
 
 Settings each function reads: `shared/src/settings.ts` (`SETTING_KEYS`, defaults);
 validation: `server/src/modules/settings/settings.schemas.ts`.
@@ -139,7 +139,8 @@ Delivery updates (`applyDeliveryStatus`): idempotent by `provider_event_id`, for
 
 `RECOVER_STUCK_SENDS` runs every 5 minutes: SENDING for 5+ real minutes → ask the
 provider → otherwise `UNCONFIRMED` (Needs attention). Each run schedules the next with the
-key `after:<its job id>`; worker start-up adds one only if none is waiting.
+key `after:<its job id>`; the worker adds one if none is waiting — at start-up and again every
+~2 minutes, so a recurring job removed by a database reset comes back without a restart.
 
 ## 9. Stage reminders (modules/scheduler)
 
@@ -196,7 +197,7 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   students' answers point at their questions. The editor runs the same validation live and has
   a "try the flow" preview built on `nextQuestion`.
 - **Rules without JSON:** `RuleBuilder.tsx` — "Always show" or "Show only when…", then rows of
-  *earlier question · is / is not / is one of · answer* (dropdowns and tick-boxes from that
+  _earlier question · is / is not / is one of · answer_ (dropdowns and tick-boxes from that
   question's options), matched by ALL or ANY. It writes the same rule shape the engine reads;
   `describeRule()` shows it in plain English everywhere.
 
@@ -210,7 +211,9 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   `decideEngagementAction`: 1 → nudge student, 2 → nudge parent, 3+ and no app activity for 3
   days → `openEscalation(REPEATED_INACTIVITY)`, 3+ but using the app → nudge student. Nudges are
   normal send jobs keyed `STUDY_LOG_NUDGE:student:<id>:<date>` (one per student per day). Each
-  run schedules the next day's (key by IST date); worker start-up adds one if none is waiting.
+  run schedules the next day's (key by IST date); the worker adds one if none is waiting (at start-up
+  and every ~2 minutes). A check that runs late (worker down, clock jumped past 7 PM) judges the
+  day it was scheduled for (`job.run_at`), so it never counts the next day as missed too.
 - Verified with fast-forward: 14 Dec parent / student nudges, 15 Dec, 16 Dec → CRO escalation
   for the student with no logs and no app activity.
 

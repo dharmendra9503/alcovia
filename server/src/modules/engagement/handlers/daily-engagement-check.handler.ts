@@ -31,8 +31,12 @@ export const DAILY_CHECK_TIME_IST = '19:00';
  * jobs. Each nudge is a normal send job keyed by student AND date, so a re-run
  * of the same day never nudges twice. Then it schedules tomorrow's run.
  */
-export const dailyEngagementCheckHandler: JobHandler = async ({ now }) => {
-  const today = istDate(now);
+export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
+  // Judge the day this check was FOR (its 7 PM slot), not the moment it happens to run:
+  // a check that runs late (worker down, clock jumped to the next morning) must not
+  // count the next day as missed too — that would nudge the parent a day early.
+  const checkedAt = job.run_at < now ? job.run_at : now;
+  const today = istDate(checkedAt);
   const students = await listStudentsForDailyCheck();
   const loggedDates = await listLoggedDates(
     students.map(student => student.id),
@@ -45,7 +49,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ now }) => {
     const activeSince = istDate(student.onboarding_completed_at ?? student.current_stage_entered_at);
     const missedDays = missedDaysInARow({ loggedDates: loggedDates.get(student.id) ?? [], today, activeSince });
     const daysSinceAppActivity = student.last_active_at
-      ? Math.floor((now.getTime() - new Date(student.last_active_at).getTime()) / 86_400_000)
+      ? Math.floor((checkedAt.getTime() - new Date(student.last_active_at).getTime()) / 86_400_000)
       : null;
     const action = decideEngagementAction({ missedDays, daysSinceAppActivity });
     counts[action.kind] += 1;

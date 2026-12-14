@@ -26,17 +26,27 @@ export const WORKER_ID = `${hostname()}:${process.pid}`;
 
 await sequelize.authenticate();
 await refreshClock();
-// Recurring system jobs reschedule themselves; this makes sure one exists after a deploy.
-await ensureRecoverStuckSendsScheduled(clock.now());
-await ensureDailyEngagementCheckScheduled(clock.now());
+await ensureRecurringJobs();
 logger.info('worker.started', { workerId: WORKER_ID, pollIntervalMs: config.get('WORKER_POLL_INTERVAL_MS') });
 
 let stopping = false;
 let ticks = 0;
 
+/**
+ * Recurring system jobs (stuck-send check, 7 PM study check) reschedule themselves.
+ * This makes sure one of each exists — at start, and again every ~2 minutes, so
+ * they come back on their own if they were removed (a database reset, a manual
+ * delete) without needing a worker restart. Each check is one cheap COUNT.
+ */
+async function ensureRecurringJobs(): Promise<void> {
+  await ensureRecoverStuckSendsScheduled(clock.now());
+  await ensureDailyEngagementCheckScheduled(clock.now());
+}
+
 async function tick(): Promise<number> {
   await refreshClock();
   ticks += 1;
+  if (ticks % 60 === 0) await ensureRecurringJobs();
   const jobsRun = await runDueJobs(WORKER_ID);
   // Heartbeat every ~30 ticks so the log shows the worker is alive and which time it sees.
   if (ticks % 30 === 1) {
