@@ -65,9 +65,9 @@ because the code refers to them.
 
 ## Ongoing nudges (Stage 6)
 
-| #   | Assumption                                                                                                                                                                                                                  |
-| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A77 | Every day at 7 PM IST: 1 day without a study log → nudge the student; 2 days → nudge the parent; 3 days with no log **and** no app use → the CRO gets a task. A student who still opens the app gets another nudge instead. |
+| #   | Assumption                                                                                                                                                                                                                                                                                                                                                                             |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A77 | Every day at 7 PM IST: 1 day without a study log → nudge the student; 2 days → nudge the parent; 3 days with no log **and** no app use for 3 days → the CRO gets a task. A student who still opens the app is around and only forgetting to log, so they get another nudge instead of a CRO call. All of these numbers and the check time are editable in **Settings → Study nudges**. |
 
 ## Not in this version
 

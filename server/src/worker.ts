@@ -33,7 +33,7 @@ let stopping = false;
 let ticks = 0;
 
 /**
- * Recurring system jobs (stuck-send check, 7 PM study check) reschedule themselves.
+ * Recurring system jobs (stuck-send check, daily study check) reschedule themselves.
  * This makes sure one of each exists — at start, and again every ~2 minutes, so
  * they come back on their own if they were removed (a database reset, a manual
  * delete) without needing a worker restart. Each check is one cheap COUNT.

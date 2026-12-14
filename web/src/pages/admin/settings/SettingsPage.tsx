@@ -6,6 +6,7 @@ import type {
   QuietHoursWindow,
   ReminderPolicySetting,
   StageReminderPolicy,
+  StudyNudgePolicy,
 } from '@alcovia/shared/settings.ts';
 import { STAGE_LABELS, WAITING_STAGES } from '@alcovia/shared/stages.ts';
 
@@ -73,6 +74,7 @@ export default function SettingsPage() {
       <div className="space-y-6">
         <AutomationSwitch setting={get('is_automation_enabled')} onSaved={replace} />
         <ReminderPolicyEditor setting={get('reminder_policy')} onSaved={replace} />
+        <StudyNudgeEditor setting={get('study_nudge_policy')} onSaved={replace} />
         <div className="grid gap-6 xl:grid-cols-2">
           <QuietHoursEditor setting={get('quiet_hours')} onSaved={replace} />
           <RetriesAndLinksEditor
@@ -245,6 +247,47 @@ function ReminderPolicyEditor({ setting, onSaved }: { setting: SettingView; onSa
         })}
       </div>
       <SaveRow {...state} setting={setting} onSave={() => void state.save('reminder_policy', policy)} />
+    </Card>
+  );
+}
+
+/** Stage 6: the daily study-log check — when it runs and who hears after how many days. */
+function StudyNudgeEditor({ setting, onSaved }: { setting: SettingView; onSaved: (setting: SettingView) => void }) {
+  const [policy, setPolicy] = useState(setting.value as StudyNudgePolicy);
+  const state = useSave(onSaved);
+  const days = (key: keyof Omit<StudyNudgePolicy, 'check_time'>) => ({
+    type: 'number' as const,
+    min: 1,
+    value: String(policy[key]),
+    onChange: (event: { target: { value: string } }) => setPolicy({ ...policy, [key]: Number(event.target.value) }),
+  });
+  const plural = (n: number) => `${n} day${n === 1 ? '' : 's'}`;
+
+  return (
+    <Card
+      title="Study nudges"
+      description="After onboarding, the system checks every day whether each active student logged their study, and acts on its own."
+    >
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <TextField
+          label="Check every day at"
+          type="time"
+          value={policy.check_time}
+          onChange={event => setPolicy({ ...policy, check_time: event.target.value })}
+        />
+        <TextField label="Remind the student after (days)" {...days('nudge_student_after_days')} />
+        <TextField label="Tell the parent after (days)" {...days('nudge_parent_after_days')} />
+        <TextField label="Alert the CRO after (days)" {...days('escalate_after_days')} />
+        <TextField label="No app use for (days)" {...days('inactive_in_app_days')} />
+      </div>
+      <p className="mt-3 rounded-lg bg-ink-50 p-3 text-[12px] leading-relaxed text-ink-600">
+        Every day at <b>{policy.check_time}</b>: after <b>{plural(policy.nudge_student_after_days)}</b> without a study
+        log the student gets a reminder; on day <b>{policy.nudge_parent_after_days}</b> the parent is told; from day{' '}
+        <b>{policy.escalate_after_days}</b> the CRO gets a task — but only if the student also hasn’t opened the app for{' '}
+        <b>{plural(policy.inactive_in_app_days)}</b>. A student who still opens the app gets another reminder instead. A
+        new check time applies from the next run.
+      </p>
+      <SaveRow {...state} setting={setting} onSave={() => void state.save('study_nudge_policy', policy)} />
     </Card>
   );
 }

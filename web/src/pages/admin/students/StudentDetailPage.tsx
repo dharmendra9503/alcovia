@@ -204,7 +204,7 @@ export default function StudentDetailPage() {
               description={
                 student.engagement.missedDaysInARow === 0
                   ? 'Logged today.'
-                  : `${student.engagement.missedDaysInARow} day(s) in a row without a log. Checked daily at 7 PM.`
+                  : `${student.engagement.missedDaysInARow} day(s) in a row without a log. Checked once a day (Settings → Study nudges).`
               }
             >
               <div className="flex items-end gap-1" aria-label="Last 14 days">

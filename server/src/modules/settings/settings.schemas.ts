@@ -42,6 +42,16 @@ export const SETTING_SCHEMAS: Record<SettingKey, z.ZodType> = {
   [SETTING_KEYS.CHANNEL_ORDER]: z.object({ default: z.array(channel).min(1) }).catchall(z.array(channel).min(1)),
   [SETTING_KEYS.RETRY_DELAYS_MINUTES]: z.array(z.number().int().positive().max(1440)).min(1).max(10),
   [SETTING_KEYS.PARENT_FORM_LINK_EXPIRY_DAYS]: z.number().int().min(1).max(60),
+  [SETTING_KEYS.STUDY_NUDGE_POLICY]: z
+    .object({
+      check_time: time,
+      nudge_student_after_days: z.number().int().min(1).max(30),
+      nudge_parent_after_days: z.number().int().min(1).max(30),
+      escalate_after_days: z.number().int().min(1).max(60),
+      inactive_in_app_days: z.number().int().min(1).max(60),
+    })
+    .refine(p => p.nudge_student_after_days <= p.nudge_parent_after_days, 'The student is nudged before the parent')
+    .refine(p => p.nudge_parent_after_days < p.escalate_after_days, 'The parent is told before the CRO is called'),
   [SETTING_KEYS.IS_AUTOMATION_ENABLED]: z.boolean(),
   [SETTING_KEYS.TEST_CLOCK_OFFSET_SECONDS]: z.number().int().min(0),
   [SETTING_KEYS.MOCK_CHANNEL_FAILURES]: z.object({

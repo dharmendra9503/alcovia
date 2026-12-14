@@ -1,3 +1,5 @@
+import type { StudyNudgePolicy } from './settings.ts';
+
 /**
  * Stage 6 — ongoing nudges (Eraser section 07, A77). Pure functions: no
  * database, no clock, so the rule is easy to read and to test.
@@ -30,20 +32,24 @@ export type EngagementAction =
   { kind: 'none' } | { kind: 'nudge_student' } | { kind: 'nudge_parent' } | { kind: 'escalate' };
 
 /**
- * The daily 7 PM decision (A77):
- *   1 missed day            → nudge the student
- *   2 in a row              → nudge the parent
- *   3+ and no app activity  → hand to the CRO (REPEATED_INACTIVITY)
- *   3+ but using the app    → nudge the student again (they're around; a person isn't needed yet)
+ * The daily study-log decision (A77). Numbers come from the admin setting
+ * `study_nudge_policy` (defaults: 1 → student, 2 → parent, 3 → CRO):
+ *   missed ≥ escalate_after_days AND no app use for inactive_in_app_days → hand to the CRO
+ *   missed = nudge_parent_after_days                                    → tell the parent (once)
+ *   missed ≥ nudge_student_after_days                                   → nudge the student
+ * A student still opening the app past the CRO day gets another student nudge:
+ * they're around and only forgetting to log — a person isn't needed yet.
  */
 export function decideEngagementAction(values: {
   missedDays: number;
   daysSinceAppActivity: number | null;
+  policy: StudyNudgePolicy;
 }): EngagementAction {
-  const { missedDays, daysSinceAppActivity } = values;
+  const { missedDays, daysSinceAppActivity, policy } = values;
   if (missedDays <= 0) return { kind: 'none' };
-  if (missedDays === 1) return { kind: 'nudge_student' };
-  if (missedDays === 2) return { kind: 'nudge_parent' };
-  const inactiveInApp = daysSinceAppActivity === null || daysSinceAppActivity >= 3;
-  return inactiveInApp ? { kind: 'escalate' } : { kind: 'nudge_student' };
+  const inactiveInApp = daysSinceAppActivity === null || daysSinceAppActivity >= policy.inactive_in_app_days;
+  if (missedDays >= policy.escalate_after_days && inactiveInApp) return { kind: 'escalate' };
+  if (missedDays === policy.nudge_parent_after_days) return { kind: 'nudge_parent' };
+  if (missedDays >= policy.nudge_student_after_days) return { kind: 'nudge_student' };
+  return { kind: 'none' };
 }
