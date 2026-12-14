@@ -450,6 +450,7 @@ export const EDITABLE_SETTING_KEYS = [
   'channel_order',
   'retry_delays_minutes',
   'parent_form_link_expiry_days',
+  'study_nudge_policy',
   'is_automation_enabled',
 ] as const;
 export type EditableSettingKey = (typeof EDITABLE_SETTING_KEYS)[number];

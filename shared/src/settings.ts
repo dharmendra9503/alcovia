@@ -15,6 +15,7 @@ export const SETTING_KEYS = {
   CHANNEL_ORDER: 'channel_order', // read by getChannelOrder(recipientType, messageType)
   RETRY_DELAYS_MINUTES: 'retry_delays_minutes', // read by the notification sender
   PARENT_FORM_LINK_EXPIRY_DAYS: 'parent_form_link_expiry_days', // read by parent form links
+  STUDY_NUDGE_POLICY: 'study_nudge_policy', // read by getStudyNudgePolicy() (Stage 6)
   IS_AUTOMATION_ENABLED: 'is_automation_enabled', // read by the worker before every job
   TEST_CLOCK_OFFSET_SECONDS: 'test_clock_offset_seconds', // read by clock.now() (test mode only)
   MOCK_CHANNEL_FAILURES: 'mock_channel_failures', // read by the mock providers (test mode only)
@@ -39,6 +40,22 @@ export interface QuietHoursWindow {
   timezone: string;
 }
 
+/**
+ * Stage 6 — the daily study-log check (A77). Days are "days in a row without a
+ * study log". The CRO is only called when the student has ALSO not opened the
+ * app for `inactive_in_app_days`; a student who still opens the app gets another
+ * student nudge instead (they're around — a person isn't needed yet).
+ */
+export interface StudyNudgePolicy {
+  /** "HH:mm" IST — when the daily check runs. */
+  check_time: string;
+  nudge_student_after_days: number;
+  /** The parent is told once, on exactly this day. */
+  nudge_parent_after_days: number;
+  escalate_after_days: number;
+  inactive_in_app_days: number;
+}
+
 /** `default` plus optional per-message-type overrides (keyed by template key). */
 export type ChannelOrderSetting = { default: Channel[] } & Record<string, Channel[]>;
 
@@ -55,6 +72,7 @@ export interface SettingValues {
   channel_order: ChannelOrderSetting;
   retry_delays_minutes: number[];
   parent_form_link_expiry_days: number;
+  study_nudge_policy: StudyNudgePolicy;
   is_automation_enabled: boolean;
   test_clock_offset_seconds: number;
   mock_channel_failures: MockChannelFailuresSetting;
@@ -71,6 +89,13 @@ export const DEFAULT_SETTINGS: SettingValues = {
   channel_order: { default: ['WHATSAPP', 'SMS', 'EMAIL'] },
   retry_delays_minutes: [1, 5, 15],
   parent_form_link_expiry_days: 7,
+  study_nudge_policy: {
+    check_time: '19:00',
+    nudge_student_after_days: 1,
+    nudge_parent_after_days: 2,
+    escalate_after_days: 3,
+    inactive_in_app_days: 3,
+  },
   is_automation_enabled: true,
   test_clock_offset_seconds: 0,
   mock_channel_failures: { WHATSAPP: 'none', SMS: 'none', EMAIL: 'none' },

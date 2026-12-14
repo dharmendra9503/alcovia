@@ -208,7 +208,8 @@ Verified live: link → reminders 1, 2, 3 (parent + CRO each, same form link) �
   Counts as app activity (`last_active_at`).
 - **Daily check** (`DAILY_ENGAGEMENT_CHECK`, 19:00 IST, one job for everyone): for each ACTIVE,
   not paused student, `missedDaysInARow` (days before they became active don't count) →
-  `decideEngagementAction`: 1 → nudge student, 2 → nudge parent, 3+ and no app activity for 3
+  `decideEngagementAction` (numbers and check time from `getStudyNudgePolicy()`, editable in
+  Settings → Study nudges; defaults): 1 → nudge student, 2 → nudge parent, 3+ and no app activity for 3
   days → `openEscalation(REPEATED_INACTIVITY)`, 3+ but using the app → nudge student. Nudges are
   normal send jobs keyed `STUDY_LOG_NUDGE:student:<id>:<date>` (one per student per day). Each
   run schedules the next day's (key by IST date); the worker adds one if none is waiting (at start-up

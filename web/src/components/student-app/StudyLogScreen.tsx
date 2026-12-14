@@ -14,7 +14,7 @@ interface Row {
 
 /**
  * "Log today's study" inside the simulated app (stage 6). Calls the same API
- * the Alcovia app would; the daily 7 PM check reads these logs.
+ * the Alcovia app would; the daily study check reads these logs.
  */
 export function StudyLogScreen({ token }: { token: string }) {
   const [state, setState] = useState<StudyLogState | null>(null);

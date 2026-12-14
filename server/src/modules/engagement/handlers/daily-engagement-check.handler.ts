@@ -19,12 +19,10 @@ import { scheduleJobs } from '#modules/scheduler/scheduler.repository.ts';
 
 import { listLoggedDates, listStudentsForDailyCheck } from '../engagement.repository.ts';
 import { istDate, nextIstTime } from '../ist-dates.ts';
-
-/** When the daily check runs (A77). */
-export const DAILY_CHECK_TIME_IST = '19:00';
+import { getStudyNudgePolicy } from '../study-nudge-policy.ts';
 
 /**
- * DAILY_ENGAGEMENT_CHECK — every day at 7 PM IST, for every ACTIVE, not
+ * DAILY_ENGAGEMENT_CHECK — every day at the policy's check time (default 7 PM IST), for every ACTIVE, not
  * paused student: count the days in a row without a study log and act
  * (decideEngagementAction): nudge the student, then the parent, then hand to
  * the CRO. One job, one query for all logs — it scales by students, not by
@@ -32,11 +30,12 @@ export const DAILY_CHECK_TIME_IST = '19:00';
  * of the same day never nudges twice. Then it schedules tomorrow's run.
  */
 export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
-  // Judge the day this check was FOR (its 7 PM slot), not the moment it happens to run:
+  // Judge the day this check was FOR (its scheduled slot), not the moment it happens to run:
   // a check that runs late (worker down, clock jumped to the next morning) must not
   // count the next day as missed too — that would nudge the parent a day early.
   const checkedAt = job.run_at < now ? job.run_at : now;
   const today = istDate(checkedAt);
+  const policy = await getStudyNudgePolicy();
   const students = await listStudentsForDailyCheck();
   const loggedDates = await listLoggedDates(
     students.map(student => student.id),
@@ -51,7 +50,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
     const daysSinceAppActivity = student.last_active_at
       ? Math.floor((checkedAt.getTime() - new Date(student.last_active_at).getTime()) / 86_400_000)
       : null;
-    const action = decideEngagementAction({ missedDays, daysSinceAppActivity });
+    const action = decideEngagementAction({ missedDays, daysSinceAppActivity, policy });
     counts[action.kind] += 1;
 
     if (action.kind === 'escalate') {
@@ -78,7 +77,7 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
     }
   }
 
-  await sequelize.transaction(t => scheduleJobs([...sends, nextDailyCheck(now)], t));
+  await sequelize.transaction(t => scheduleJobs([...sends, nextDailyCheck(now, policy.check_time)], t));
   logger.info('engagement.daily_check', { today, students: students.length, ...counts });
   return {
     status: 'done',
@@ -86,9 +85,9 @@ export const dailyEngagementCheckHandler: JobHandler = async ({ job, now }) => {
   };
 };
 
-/** Tomorrow's (or today's, if before 7 PM) run — one job per IST date. */
-export function nextDailyCheck(now: Date): JobSpec {
-  const runAt = nextIstTime(now, DAILY_CHECK_TIME_IST);
+/** The next run at the policy's check time (today if still ahead, else tomorrow) — one job per IST date. */
+export function nextDailyCheck(now: Date, checkTimeIst: string): JobSpec {
+  const runAt = nextIstTime(now, checkTimeIst);
   return {
     jobType: JOB_TYPES.DAILY_ENGAGEMENT_CHECK,
     dedupeKey: `${JOB_TYPES.DAILY_ENGAGEMENT_CHECK}:${istDate(runAt)}`,
@@ -98,10 +97,12 @@ export function nextDailyCheck(now: Date): JobSpec {
   };
 }
 
-/** Worker start-up: make sure the daily chain exists. */
+/** Worker start-up and every ~2 minutes: make sure the daily chain exists. */
 export async function ensureDailyEngagementCheckScheduled(now: Date): Promise<void> {
   const waiting = await ScheduledJob.count({
     where: { job_type: JOB_TYPES.DAILY_ENGAGEMENT_CHECK, status: [JOB_STATUSES.PENDING, JOB_STATUSES.RUNNING] },
   });
-  if (waiting === 0) await sequelize.transaction(t => scheduleJobs([nextDailyCheck(now)], t));
+  if (waiting > 0) return;
+  const { check_time } = await getStudyNudgePolicy();
+  await sequelize.transaction(t => scheduleJobs([nextDailyCheck(now, check_time)], t));
 }

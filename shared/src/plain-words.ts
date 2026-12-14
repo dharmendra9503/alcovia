@@ -183,7 +183,7 @@ export function describeJob(
     case 'RECOVER_STUCK_SENDS':
       return 'Check for stuck messages';
     case 'DAILY_ENGAGEMENT_CHECK':
-      return 'Daily 7 PM study check';
+      return 'Daily study check';
     default:
       return statusLabel(jobType);
   }
@@ -197,6 +197,7 @@ export const SETTING_LABELS: Record<string, string> = {
   channel_order: 'Channel order',
   retry_delays_minutes: 'Retry delays',
   parent_form_link_expiry_days: 'Form link expiry',
+  study_nudge_policy: 'Study nudges',
   is_automation_enabled: 'Automation',
   test_clock_offset_seconds: 'Demo clock',
   mock_channel_failures: 'Simulated channel failures',
@@ -220,6 +221,8 @@ export function describeSettingValue(key: string, value: unknown): string {
       return `${(value as number[]).join(', ')} min`;
     case 'parent_form_link_expiry_days':
       return `${String(value)} days`;
+    case 'study_nudge_policy':
+      return `at ${String(v.check_time)}: student after ${String(v.nudge_student_after_days)} d, parent on day ${String(v.nudge_parent_after_days)}, CRO from day ${String(v.escalate_after_days)} (no app use for ${String(v.inactive_in_app_days)} d)`;
     case 'is_automation_enabled':
       return value ? 'on' : 'off';
     case 'reminder_policy':

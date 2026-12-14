@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { decideEngagementAction, missedDaysInARow, shiftIsoDate } from '@alcovia/shared/engagement-rules.ts';
+import { DEFAULT_SETTINGS } from '@alcovia/shared/settings.ts';
 
 describe('missedDaysInARow (engagement-rules.ts)', () => {
   const activeSince = '2026-12-01';
@@ -26,15 +27,35 @@ describe('missedDaysInARow (engagement-rules.ts)', () => {
 });
 
 describe('decideEngagementAction (A77)', () => {
-  it('nudges the student, then the parent, then hands to the CRO', () => {
-    assert.deepEqual(decideEngagementAction({ missedDays: 0, daysSinceAppActivity: 0 }), { kind: 'none' });
-    assert.deepEqual(decideEngagementAction({ missedDays: 1, daysSinceAppActivity: 1 }), { kind: 'nudge_student' });
-    assert.deepEqual(decideEngagementAction({ missedDays: 2, daysSinceAppActivity: 2 }), { kind: 'nudge_parent' });
-    assert.deepEqual(decideEngagementAction({ missedDays: 3, daysSinceAppActivity: 3 }), { kind: 'escalate' });
-    assert.deepEqual(decideEngagementAction({ missedDays: 5, daysSinceAppActivity: null }), { kind: 'escalate' });
+  const policy = DEFAULT_SETTINGS.study_nudge_policy;
+  const decide = (missedDays: number, daysSinceAppActivity: number | null, p = policy) =>
+    decideEngagementAction({ missedDays, daysSinceAppActivity, policy: p }).kind;
+
+  it('with the defaults: student, then parent, then the CRO', () => {
+    assert.equal(decide(0, 0), 'none');
+    assert.equal(decide(1, 1), 'nudge_student');
+    assert.equal(decide(2, 2), 'nudge_parent');
+    assert.equal(decide(3, 3), 'escalate');
+    assert.equal(decide(5, null), 'escalate');
   });
 
-  it('does not escalate a student who still uses the app daily', () => {
-    assert.deepEqual(decideEngagementAction({ missedDays: 4, daysSinceAppActivity: 0 }), { kind: 'nudge_student' });
+  it('does not escalate a student who still opens the app — nudges them again', () => {
+    assert.equal(decide(4, 0), 'nudge_student');
+  });
+
+  it('follows the admin setting (Settings → Study nudges)', () => {
+    const relaxed = { ...policy, nudge_student_after_days: 2, nudge_parent_after_days: 4, escalate_after_days: 7 };
+    assert.equal(decide(1, 1, relaxed), 'none', 'no nudge before the student day');
+    assert.equal(decide(2, 2, relaxed), 'nudge_student');
+    assert.equal(decide(3, 3, relaxed), 'nudge_student', 'between the student and parent days');
+    assert.equal(decide(4, 4, relaxed), 'nudge_parent');
+    assert.equal(decide(6, 6, relaxed), 'nudge_student', 'parent told once; student until the CRO day');
+    assert.equal(decide(7, 7, relaxed), 'escalate');
+  });
+
+  it('uses the configured "not using the app" days', () => {
+    const strict = { ...policy, inactive_in_app_days: 1 };
+    assert.equal(decide(3, 1, strict), 'escalate');
+    assert.equal(decide(3, 0, strict), 'nudge_student');
   });
 });
